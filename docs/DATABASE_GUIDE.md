@@ -112,7 +112,7 @@ This is the order you would follow to design any database, shown on this project
 From the project's requirements:
 
 1. Students **create an account** and **log in**. Some accounts are **admins**.
-2. The shop sells merchandise from **15+ PEC clubs**. Each **product belongs to one club**.
+2. The seed includes **20 PEC clubs and teams**, 11 with merchandise. Each **product belongs to one club**.
 3. A product comes in **sizes** (S, M, L...), and **each size has its own stock**. A tote bag has one size.
 4. A student **pays with Razorpay** and an **order** is saved, with a **delivery address**.
 5. One order can contain **several products**, each in a size and a quantity.

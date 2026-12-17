@@ -6,11 +6,13 @@ It is a portfolio project, written to be easy to read. It is not an official PEC
 
 Maintained by [Aditya Jain](https://github.com/Aditya01017) · [GitHub repository](https://github.com/Aditya01017/shopshere)
 
+[Browse the live PEC Merchant Store catalog](https://pec-merchant-store.vercel.app) · Try the club filters, size picker and cart. Accounts, test checkout and admin tools run locally.
+
 **New to the code?** Start with [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md), then [docs/HOW_CHECKOUT_WORKS.md](docs/HOW_CHECKOUT_WORKS.md).
 
 ## What it does
 
-- **Students:** browse merchandise from 15+ clubs, filter by club, pick a size, keep a cart that survives a refresh, pay with Razorpay, and see their orders.
+- **Students:** browse merchandise by club, pick a size, keep a cart that survives a refresh, pay with Razorpay in test mode, and see their orders.
 - **Admin:** add clubs, add and edit merchandise with a photo and stock per size, move orders from Pending to Shipped to Delivered, and see revenue and sales per club.
 - **Checkout:** the API prices the cart and verifies the test payment. PostgreSQL rejects stock deductions that would leave a negative balance.
 
