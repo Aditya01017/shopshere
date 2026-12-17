@@ -10,8 +10,9 @@ const About = () => (
       PEC Merch puts all of that in one shop: pick a club, choose a size, pay, and follow the order until it is delivered.
     </p>
     <p>
-      It is a working full-stack app, not a mock-up. Stock is tracked per size, the server works out the price itself,
-      and a payment is checked with Razorpay before an order is saved. See the <Link to="/disclaimer">disclaimer</Link> for what is and is not real.
+      The public preview uses sample stock and saves the cart in your browser. In the full app, the server
+      calculates the price, verifies the Razorpay test payment and updates stock for each size.
+      See the <Link to="/disclaimer">disclaimer</Link> for details.
     </p>
 
     <h2>How it is built</h2>
@@ -20,12 +21,11 @@ const About = () => (
       <li>An Express 5 API with JWT logins, rate limits and security headers.</li>
       <li>PostgreSQL for users, clubs, products, stock per size and orders. An order and its stock change are saved in one transaction.</li>
       <li>Razorpay in test mode for payments, Cloudinary for product photos and Nodemailer for order emails.</li>
-      <li>The sample product pictures are SVG illustrations drawn by a script in the project.</li>
     </ul>
 
     <h2>Source code</h2>
     <p>
-      The code is on GitHub at <a href="https://github.com/Aditya01017" target="_blank" rel="noreferrer">github.com/Aditya01017</a>.
+      The code is on GitHub at <a href="https://github.com/Aditya01017/shopshere" target="_blank" rel="noreferrer">Aditya01017/shopshere</a>.
     </p>
   </article>
 );

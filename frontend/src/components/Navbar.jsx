@@ -53,7 +53,10 @@ function Navbar() {
   return (
     <>
       <p className="announcement">
-        Demo store: payments run in Razorpay test mode and nothing ships. <Link to="/disclaimer">Read the disclaimer</Link>
+        {import.meta.env.VITE_CATALOG_ONLY
+          ? 'PEC Merchant Store preview · Try the cart. Accounts and checkout are disabled.'
+          : 'Demo store · Payments run in Razorpay test mode and nothing ships.'}
+        {' '}<Link to="/disclaimer">Read the disclaimer</Link>
       </p>
 
       <header className="site-header">

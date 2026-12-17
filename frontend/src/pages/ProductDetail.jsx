@@ -174,7 +174,7 @@ function ProductDetail() {
               <dl className="detail-facts">
                 <div><dt>Sold by</dt><dd>{product.clubName}</dd></div>
                 <div><dt>Category</dt><dd>{product.category}</dd></div>
-                <div><dt>Payment</dt><dd>Razorpay test mode. No real money is charged.</dd></div>
+                <div><dt>Payment</dt><dd>{import.meta.env.VITE_CATALOG_ONLY ? 'Disabled in this preview.' : 'Razorpay test mode. No real money is charged.'}</dd></div>
               </dl>
             </details>
             <details>
@@ -184,8 +184,7 @@ function ProductDetail() {
             <details>
               <summary>Delivery and exchanges</summary>
               <p>
-                Ships from the club once the order is marked Shipped. Exchange for another size within 7 days
-                of delivery. <Link to="/return" className="text-link">Read the return policy</Link>
+                This demo does not ship merchandise. <Link to="/return" className="text-link">Read the sample return policy</Link>
               </p>
             </details>
           </div>

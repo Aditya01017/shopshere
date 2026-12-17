@@ -49,11 +49,6 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar />
-      {import.meta.env.VITE_CATALOG_ONLY && (
-        <p style={{ textAlign: 'center', padding: '8px', background: '#fff0cc', color: '#412c08' }}>
-          PEC Merchant Store preview · Browse the collection and try the cart. Orders are closed.
-        </p>
-      )}
       <main className="main-content">
         <Routes>
           {/* Pages anyone can see */}
@@ -69,7 +64,7 @@ function App() {
           <Route path="/return" element={<ReturnPolicy />} />
 
           {/* Pages for logged-in students */}
-          <Route path="/checkout" element={<LoggedInOnly><Checkout /></LoggedInOnly>} />
+          <Route path="/checkout" element={import.meta.env.VITE_CATALOG_ONLY ? <Navigate to="/cart" replace /> : <LoggedInOnly><Checkout /></LoggedInOnly>} />
           <Route path="/my-orders" element={<LoggedInOnly><MyOrders /></LoggedInOnly>} />
           <Route path="/order-success" element={<LoggedInOnly><OrderSuccess /></LoggedInOnly>} />
 

@@ -4,7 +4,7 @@
 //   1. POST /api/payment/order  -> the server prices the cart itself and creates a Razorpay order
 //   2. Open the Razorpay window -> the student pays; Razorpay gives us a payment id and a signature
 //   3. POST /api/orders         -> the server checks the payment is real, then saves the order
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
@@ -26,6 +26,15 @@ function Checkout() {
   const [country, setCountry] = useState('India');
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
+
+  // Only the checkout page needs the payment provider. The public catalog never loads it.
+  useEffect(() => {
+    if (window.Razorpay) return;
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, []);
 
   let total = 0;
   for (const item of cartItems) {
@@ -55,6 +64,10 @@ function Checkout() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!window.Razorpay) {
+      setError('The payment window is unavailable. Check your connection and try again.');
+      return;
+    }
     setError('');
     setPaying(true);
 
@@ -73,12 +86,7 @@ function Checkout() {
       return;
     }
 
-    // Step 2: open the Razorpay window. window.Razorpay comes from the script in index.html.
-    if (!window.Razorpay) {
-      setError('The payment window did not load. Refresh the page and try again.');
-      setPaying(false);
-      return;
-    }
+    // Step 2: open the Razorpay window.
     const razorpayWindow = new window.Razorpay({
       key: payment.keyId,
       order_id: payment.razorpayOrderId,

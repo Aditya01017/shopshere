@@ -40,11 +40,13 @@ function Home() {
     <>
       <section className="hero">
         <div className="hero-text">
-          <p className="hero-kicker">PECFEST &rsquo;25 drop is live</p>
+          <p className="hero-kicker">PECFEST &rsquo;25 collection</p>
           <h1>Wear your club.</h1>
           <p>
             Hoodies, tees and fest merch from {clubsWithMerch.length || 'the'} PEC clubs and teams, in one shop.
-            Pick your size, pay securely, and track your order from your account.
+            {import.meta.env.VITE_CATALOG_ONLY
+              ? 'Find your club, choose a size and add your picks to the cart.'
+              : 'Pick your size, pay securely, and track your order from your account.'}
           </p>
           <div className="hero-actions">
             <Link to="/shop" className="btn">Shop the collection</Link>
@@ -58,11 +60,13 @@ function Home() {
         </div>
       </section>
 
-      <ul className="perks" aria-label="Why buy here">
-        <li><strong>Sizes S to XXL</strong> Live stock for every size, so what you see is what is left.</li>
-        <li><strong>Secure checkout</strong> Pay with UPI, cards or netbanking through Razorpay.</li>
-        <li><strong>Easy size exchange</strong> Swap for another size within 7 days of delivery.</li>
-      </ul>
+      {!import.meta.env.VITE_CATALOG_ONLY && (
+        <ul className="perks" aria-label="How the demo works">
+          <li><strong>Sizes S to XXL</strong> Check stock for each size.</li>
+          <li><strong>Test checkout</strong> Try a Razorpay test payment.</li>
+          <li><strong>Order tracking</strong> Follow each order in your account.</li>
+        </ul>
+      )}
 
       <div className="section-head">
         <h2>Shop by category</h2>

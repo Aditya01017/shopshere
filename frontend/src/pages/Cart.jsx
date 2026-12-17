@@ -30,7 +30,7 @@ function Cart() {
   return (
     <>
       <h1 className="page-title">Your cart</h1>
-      <p className="page-lede">{itemCount} items. Prices are checked again by the server when you pay.</p>
+      <p className="page-lede">{itemCount} {itemCount === 1 ? 'item' : 'items'}. Your cart is saved in this browser.</p>
       <div className="cart-layout">
         <div className="cart-items">
           {cartItems.map((item) => (
@@ -80,7 +80,7 @@ function Cart() {
           <div className="summary-row"><span>Delivery</span><span>Free on campus</span></div>
           <div className="summary-row total"><span>Total</span><span>{formatPrice(total)}</span></div>
           {import.meta.env.VITE_CATALOG_ONLY ? <p>Checkout is disabled in this preview.</p> : <Link to="/checkout" className="btn btn-block">Go to checkout</Link>}
-          <p className="summary-note">Stock is set aside for you only once payment succeeds.</p>
+          {!import.meta.env.VITE_CATALOG_ONLY && <p className="summary-note">Stock is checked again when you place your order.</p>}
         </aside>
       </div>
     </>
