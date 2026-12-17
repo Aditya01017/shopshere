@@ -1,57 +1,90 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
-import { removeFromCart, addToCart } from '../redux/cartSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { removeFromCart, setQuantity, MAX_QTY_PER_LINE } from '../redux/cartSlice';
+import { formatPrice } from '../utils/format';
 import '../styles/cart.css';
 
-const Cart = () => {
+function Cart() {
   const cartItems = useSelector((state) => state.cart.cartItems);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
-  const handleRemove = (id) => {
-    dispatch(removeFromCart(id));
-  };
+  let itemCount = 0;
+  let total = 0;
+  for (const item of cartItems) {
+    itemCount = itemCount + item.qty;
+    total = total + item.price * item.qty;
+  }
 
-  const handleUpdateQty = (item, qty) => {
-    if (qty > 0) {
-      dispatch(addToCart({ ...item, qty }));
-    }
-  };
-
-  const totalPrice = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
+  if (cartItems.length === 0) {
+    return (
+      <>
+        <h1 className="page-title">Your cart</h1>
+        <div className="empty-state">
+          <p>Your cart is empty. Club merch is one click away.</p>
+          <Link to="/shop" className="btn">Browse the shop</Link>
+        </div>
+      </>
+    );
+  }
 
   return (
-    <div className="cart-container">
-      <h2>Shopping Cart</h2>
-      {cartItems.length === 0 ? (
-        <p>Your cart is empty. <Link to="/shop">Go Shopping</Link></p>
-      ) : (
-        <div className="cart-layout">
-          <div className="cart-items">
-            {cartItems.map((item) => (
-              <div key={item.productId} className="cart-item">
-                <img src={item.imageUrl} alt={item.name} className="cart-item-image" />
-                <div className="cart-item-details">
-                  <h4>{item.name}</h4>
-                  <p>₹{item.price}</p>
-                  <div className="qty-controls">
-                    <button onClick={() => handleUpdateQty(item, item.qty - 1)}>-</button>
-                    <span>{item.qty}</span>
-                    <button onClick={() => handleUpdateQty(item, item.qty + 1)}>+</button>
-                  </div>
-                  <button onClick={() => handleRemove(item.productId)} className="btn-remove">Remove</button>
-                </div>
+    <>
+      <h1 className="page-title">Your cart</h1>
+      <p className="page-lede">{itemCount} items. Prices are checked again by the server when you pay.</p>
+      <div className="cart-layout">
+        <div className="cart-items">
+          {cartItems.map((item) => (
+            <div key={`${item.productId}-${item.size}`} className="cart-item">
+              <img src={item.imageUrl} alt="" className="cart-item-image" />
+              <div className="cart-item-details">
+                <h3><Link to={`/product/${item.productId}`}>{item.name}</Link></h3>
+                <p>Size {item.size}, {item.clubName}</p>
+                <p>{formatPrice(item.price)} each</p>
               </div>
-            ))}
-          </div>
-          <div className="cart-summary">
-            <h3>Total: ₹{totalPrice.toFixed(2)}</h3>
-            <button onClick={() => navigate('/checkout')} className="btn btn-checkout">Proceed to Checkout</button>
-          </div>
+              <div className="cart-item-actions">
+                <span className="line-total">{formatPrice(item.price * item.qty)}</span>
+                <div className="qty-controls" role="group" aria-label={`Quantity of ${item.name}`}>
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    disabled={item.qty <= 1}
+                    onClick={() => dispatch(setQuantity({ productId: item.productId, size: item.size, qty: item.qty - 1 }))}
+                  >
+                    −
+                  </button>
+                  <span>{item.qty}</span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={item.qty >= MAX_QTY_PER_LINE}
+                    onClick={() => dispatch(setQuantity({ productId: item.productId, size: item.size, qty: item.qty + 1 }))}
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => dispatch(removeFromCart({ productId: item.productId, size: item.size }))}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-      )}
-    </div>
+
+        <aside className="panel summary">
+          <h2>Order summary</h2>
+          <div className="summary-row"><span>Items ({itemCount})</span><span>{formatPrice(total)}</span></div>
+          <div className="summary-row"><span>Delivery</span><span>Free on campus</span></div>
+          <div className="summary-row total"><span>Total</span><span>{formatPrice(total)}</span></div>
+          {import.meta.env.VITE_CATALOG_ONLY ? <p>Checkout is disabled in this preview.</p> : <Link to="/checkout" className="btn btn-block">Go to checkout</Link>}
+          <p className="summary-note">Stock is set aside for you only once payment succeeds.</p>
+        </aside>
+      </div>
+    </>
   );
-};
+}
 
 export default Cart;

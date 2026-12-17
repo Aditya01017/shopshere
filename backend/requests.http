@@ -1,0 +1,102 @@
+### Try every API by hand.
+### In VS Code, install the "REST Client" extension, then click "Send Request" above any request.
+### Run the requests from top to bottom: log in first, then copy the "token" from the answer into @token.
+
+@api = http://localhost:5050/api
+@token = paste-the-token-from-login-here
+@adminToken = paste-the-admin-token-here
+
+### ---------- Accounts ----------
+
+### Create an account (answers with a token)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "Test Student", "email": "student@example.test", "password": "a-long-test-password" }
+
+### Log in (answers with a token)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "student@example.test", "password": "a-long-test-password" }
+
+### Every user (admin only)
+GET {{api}}/auth/users
+Authorization: Bearer {{adminToken}}
+
+### ---------- Clubs ----------
+
+### Every club
+GET {{api}}/clubs
+
+### Add a club (admin only)
+POST {{api}}/clubs
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "name": "Quizzing Society", "description": "Quiz club merchandise." }
+
+### Delete a club (admin only; refused while the club still has products)
+DELETE {{api}}/clubs/1
+Authorization: Bearer {{adminToken}}
+
+### ---------- Products ----------
+
+### Every product, newest first
+GET {{api}}/products
+
+### Only one club's products
+GET {{api}}/products?club=1
+
+### One product, with its sizes and stock
+GET {{api}}/products/1
+
+### Delete a product (admin only)
+### (Adding and editing products need a photo, so try those from the admin pages in the browser.)
+DELETE {{api}}/products/1
+Authorization: Bearer {{adminToken}}
+
+### ---------- Checkout ----------
+
+### Step 1: start a payment. Only ids, sizes and quantities are sent; a "price" here would be ignored.
+POST {{api}}/payment/order
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 1, "size": "M", "qty": 2 } ] }
+
+### Step 2 happens in the Razorpay window in the browser.
+### Step 3: save the order. With made-up payment details this is refused: "The payment signature is not valid."
+POST {{api}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "razorpay_order_id": "paste-razorpayOrderId-from-step-1",
+  "razorpay_payment_id": "pay_madeup",
+  "razorpay_signature": "madeup",
+  "address": { "fullName": "Test Student", "street": "Hostel 1, Room 101", "city": "Chandigarh", "postalCode": "160012", "country": "India" }
+}
+
+### ---------- Orders ----------
+
+### My orders
+GET {{api}}/orders/mine
+Authorization: Bearer {{token}}
+
+### Every order, 50 per page (admin only)
+GET {{api}}/orders?page=1
+Authorization: Bearer {{adminToken}}
+
+### Move an order forward: Pending -> Shipped -> Delivered (admin only)
+PUT {{api}}/orders/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "Shipped" }
+
+### ---------- Admin dashboard ----------
+
+### Totals and sales per club (admin only)
+GET {{api}}/analytics
+Authorization: Bearer {{adminToken}}

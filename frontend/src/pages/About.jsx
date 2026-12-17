@@ -1,42 +1,33 @@
+import { Link } from 'react-router-dom';
 
-const About = () => {
-  const containerStyle = {
-    maxWidth: '900px',
-    margin: '0 auto',
-    padding: '40px',
-    background: '#18181b',
-    borderRadius: '16px',
-    border: '1px solid rgba(255, 255, 255, 0.05)',
-    boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
-    textAlign: 'center'
-  };
+const About = () => (
+  <article className="prose">
+    <h1>About this project</h1>
+    <p className="prose-meta">A portfolio project by Aditya Jain</p>
 
-  const socialBtnStyle = {
-    display: 'inline-block',
-    margin: '10px',
-    padding: '10px 20px',
-    background: '#27272a',
-    color: '#fff',
-    borderRadius: '8px',
-    textDecoration: 'none',
-    transition: 'all 0.3s ease',
-    border: '1px solid rgba(255, 255, 255, 0.1)'
-  };
+    <p>
+      Every club and fest at PEC sells its own hoodies and tees, often through forms and group chats.
+      PEC Merch puts all of that in one shop: pick a club, choose a size, pay, and follow the order until it is delivered.
+    </p>
+    <p>
+      It is a working full-stack app, not a mock-up. Stock is tracked per size, the server works out the price itself,
+      and a payment is checked with Razorpay before an order is saved. See the <Link to="/disclaimer">disclaimer</Link> for what is and is not real.
+    </p>
 
-  return (
-    <div style={containerStyle}>
-      <h2 style={{ fontSize: '2.5rem', marginBottom: '10px', color: '#fff' }}>About Me</h2>
-      <h3 style={{ fontSize: '1.5rem', color: '#f97316', marginBottom: '15px' }}>Aditya Jain (@Aditya01017)</h3>
+    <h2>How it is built</h2>
+    <ul>
+      <li>React 18 with Vite for the storefront and the admin screens, and Redux Toolkit for the cart.</li>
+      <li>An Express 5 API with JWT logins, rate limits and security headers.</li>
+      <li>PostgreSQL for users, clubs, products, stock per size and orders. An order and its stock change are saved in one transaction.</li>
+      <li>Razorpay in test mode for payments, Cloudinary for product photos and Nodemailer for order emails.</li>
+      <li>The sample product pictures are SVG illustrations drawn by a script in the project.</li>
+    </ul>
 
-      <p style={{ color: '#a1a1aa', fontSize: '1.2rem', lineHeight: '1.8', maxWidth: '600px', margin: '0 auto 30px auto' }}>
-        <strong>Thanks for visiting!</strong> This project demonstrates a full-stack e-commerce platform built with the MERN stack.
-      </p>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '10px', marginTop: '20px' }}>
-        <a href="https://github.com/Aditya01017" target="_blank" rel="noreferrer" style={socialBtnStyle}>💻 GitHub</a>
-      </div>
-    </div>
-  );
-};
+    <h2>Source code</h2>
+    <p>
+      The code is on GitHub at <a href="https://github.com/Aditya01017" target="_blank" rel="noreferrer">github.com/Aditya01017</a>.
+    </p>
+  </article>
+);
 
 export default About;

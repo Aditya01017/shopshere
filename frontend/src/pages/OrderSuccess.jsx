@@ -1,26 +1,24 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
-const OrderSuccess = () => {
-  const containerStyle = {
-    maxWidth: '600px',
-    margin: '50px auto',
-    padding: '50px 30px',
-    background: '#18181b',
-    borderRadius: '16px',
-    border: '1px solid rgba(255, 255, 255, 0.05)',
-    boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
-    textAlign: 'center'
-  };
+function OrderSuccess() {
+  // Checkout passes the new order's id when it navigates here.
+  const location = useLocation();
+  const orderId = location.state ? location.state.orderId : null;
 
   return (
-    <div style={containerStyle}>
-      <h2 style={{ fontSize: '2.5rem', marginBottom: '20px', color: '#10b981' }}>Payment Successful!</h2>
-      <p style={{ color: '#a1a1aa', fontSize: '1.2rem', marginBottom: '40px' }}>
-        Thank you for your order. We have securely received your payment and will process your shipment shortly.
+    <div className="panel" style={{ maxWidth: '560px', margin: '24px auto', textAlign: 'center' }}>
+      <p className="status status-delivered" style={{ marginBottom: '16px' }}>Payment received</p>
+      <h1 style={{ fontSize: '2.25rem', marginBottom: '12px' }}>Order placed</h1>
+      <p className="muted" style={{ marginBottom: '28px' }}>
+        {orderId && `Order #${orderId} is saved. `}You can follow its status under My orders.
+        This was a test-mode payment, so no money was charged.
       </p>
-      <Link to="/shop" className="btn">Continue Shopping</Link>
+      <div className="hero-actions" style={{ justifyContent: 'center' }}>
+        <Link to="/my-orders" className="btn">View my orders</Link>
+        <Link to="/shop" className="btn btn-secondary">Keep shopping</Link>
+      </div>
     </div>
   );
-};
+}
 
 export default OrderSuccess;

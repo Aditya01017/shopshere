@@ -9,3 +9,6 @@ node_modules/
 frontend/build/
 frontend/dist/
 backend/uploads/
+.ua/
+.vscode/
+interview-prep/

@@ -5,13 +5,12 @@
     "node": ">=20.19.0"
   },
   "author": "Aditya Jain <147207523+Aditya01017@users.noreply.github.com>",
-  "description": "",
-  "main": "index.js",
+  "description": "PEC Merch API: Express + PostgreSQL",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "seed": "node seed.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "seed": "node seed.js"
   },
   "keywords": [],
   "license": "ISC",
@@ -25,9 +24,9 @@
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.4.1",
     "multer": "^2.1.1",
     "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
     "razorpay": "^2.9.6"
   },
   "repository": {

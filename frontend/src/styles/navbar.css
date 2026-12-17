@@ -1,90 +1,303 @@
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px 50px;
-  background: rgba(9, 9, 11, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+/* Thin bar above the header */
+.announcement {
+  background: var(--ink);
+  color: #e9ebee;
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 7px 16px;
 }
 
-.navbar-brand a {
-  font-size: 28px;
-  font-weight: 700;
+.announcement a {
   color: #fff;
-  letter-spacing: -1px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Header: brand | menu + search | account and cart */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(160%) blur(10px);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.header-inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  text-shadow: 0 2px 10px rgba(249, 115, 22, 0.3);
+  flex: none;
+  font-size: 1.3rem;
+  font-weight: 850;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
 }
 
-.navbar-brand a::after {
-  content: '.';
-  color: #f97316;
-  font-size: 36px;
+.brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
 }
 
-.navbar-links {
+.main-menu {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 20px;
+  min-width: 0;
 }
 
-.navbar-links a, .navbar-links span {
-  font-size: 15px;
-  font-weight: 500;
-  color: #a1a1aa;
-  position: relative;
+.main-menu ul {
+  display: flex;
+  gap: 4px;
 }
 
-.navbar-links a:hover {
-  color: #fff;
+.menu-link {
+  display: block;
+  padding: 23px 8px;
+  font-size: 0.93rem;
+  font-weight: 650;
+  color: var(--graphite);
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
 }
 
-.navbar-links a::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -6px;
-  left: 0;
-  background: #f97316;
-  transition: width 0.3s ease;
-  border-radius: 2px;
+.menu-link:hover {
+  color: var(--ink);
 }
 
-.navbar-links a:hover::after {
+.menu-link.active {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.header-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
   width: 100%;
+  max-width: 240px;
+  background: var(--paper);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
 }
 
-.btn-logout {
+.header-search:focus-within {
+  border-color: var(--action);
+  background: var(--surface);
+}
+
+.header-search input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 4px 0 16px;
+  border: none;
   background: transparent;
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  padding: 8px 16px;
-  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+.header-search input:focus {
+  outline: none;
+}
+
+.header-search button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: var(--graphite);
   cursor: pointer;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--paper);
+}
+
+.text-button {
+  border: none;
+  background: none;
+  padding: 8px;
+  color: var(--graphite);
+  font-size: 0.9rem;
   font-weight: 600;
-  font-family: inherit;
-  transition: all 0.3s ease;
+  cursor: pointer;
 }
 
-.btn-logout:hover {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: #ef4444;
-  transform: translateY(-1px);
+.text-button:hover {
+  color: var(--ink);
 }
 
-@media (max-width: 768px) {
-  .navbar {
-    padding: 15px 20px;
+.admin-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--action-tint);
+  color: var(--action);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.cart-count {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--action);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+/* Only shown inside the phone menu */
+.menu-toggle,
+.menu-account {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .header-search {
+    max-width: 180px;
+  }
+
+  .main-menu ul li:nth-child(4) {
+    display: none; /* "Sweatshirts & jackets" is still reachable from the shop filters */
+  }
+}
+
+/* Phones and small tablets: the menu folds into a drop-down panel */
+@media (max-width: 900px) {
+  .header-inner {
+    height: 60px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .brand {
+    font-size: 1.15rem;
+  }
+
+  .header-actions {
+    margin-left: auto;
+  }
+
+  .account-label,
+  .logout,
+  .admin-pill {
+    display: none;
+  }
+
+  .main-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
     flex-direction: column;
-    gap: 15px;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px 20px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 16px 32px -20px rgba(23, 25, 29, 0.35);
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+
+  .main-menu.open {
+    display: flex;
+  }
+
+  .main-menu ul {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .main-menu ul li:nth-child(4) {
+    display: block;
+  }
+
+  .menu-link {
+    padding: 12px 0;
+    font-size: 1.05rem;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: none;
+  }
+
+  .menu-link.active {
+    box-shadow: none;
+    color: var(--action);
+  }
+
+  .header-search {
+    order: -1; /* search box at the top of the panel */
+    max-width: none;
+    margin: 0;
+  }
+
+  .menu-account {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-weight: 650;
+  }
+
+  .menu-account a,
+  .menu-account button {
+    border: none;
+    background: none;
+    padding: 4px 0;
+    color: var(--action);
+    font-weight: 650;
+    cursor: pointer;
   }
 }

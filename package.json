@@ -1,19 +1,18 @@
 {
-  "name": "shopshere",
+  "name": "pec-merchant-store",
   "version": "1.0.0",
   "engines": {
     "node": ">=20.19.0"
   },
   "author": "Aditya Jain <147207523+Aditya01017@users.noreply.github.com>",
-  "description": "Full-Stack MERN E-Commerce App",
+  "description": "PEC Merch: full-stack store for college club merchandise (React, Node.js, PostgreSQL)",
   "scripts": {
-    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
-    "build": "npm --prefix frontend run build",
-    "start": "cd backend && npm start",
-    "dev": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
-    "start:backend": "npm --prefix backend run dev",
-    "start:frontend": "npm --prefix frontend run dev",
-    "seed": "npm --prefix backend run seed"
+    "setup": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently --names api,web --prefix-colors blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "seed": "npm run seed --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm start --prefix backend",
+    "lint": "npm run lint --prefix frontend"
   },
   "dependencies": {
     "concurrently": "^8.2.1"

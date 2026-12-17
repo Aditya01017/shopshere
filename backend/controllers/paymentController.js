@@ -1,134 +1,185 @@
-const Razorpay = require('razorpay');
+// Starting a Razorpay payment, and checking that a payment is real.
+//
+// How checkout works (the full story is in docs/HOW_CHECKOUT_WORKS.md):
+//   1. startPayment (this file): the server works out the price itself and asks Razorpay for an "order".
+//   2. The browser opens the Razorpay window and the student pays.
+//   3. placeOrder (orderController.js): the server checks the payment is real, then saves the order.
 const crypto = require('crypto');
-const mongoose = require('mongoose');
-const Product = require('../models/Product');
-const PaymentAttempt = require('../models/PaymentAttempt');
+const Razorpay = require('razorpay');
+const { query } = require('../db');
+const { SIZES, toId } = require('../utils/helpers');
 
-const getRazorpayClient = () => {
+const MAX_QTY_PER_LINE = 20;
+
+// Connect to Razorpay with our keys. Returns null if the keys are not set in .env.
+function getRazorpay() {
   const keyId = process.env.RAZORPAY_KEY_ID;
-  if (!keyId || !process.env.RAZORPAY_KEY_SECRET) return null;
-  if (!keyId.startsWith('rzp_test_')) throw new Error('This portfolio checkout only accepts Razorpay test keys.');
-  return new Razorpay({ key_id: keyId, key_secret: process.env.RAZORPAY_KEY_SECRET });
-};
-
-const readCart = (input) => {
-  if (!Array.isArray(input) || input.length === 0 || input.length > 50) return null;
-  const quantities = new Map();
-  for (const item of input) {
-    if (!item || typeof item.productId !== 'string' || !mongoose.isValidObjectId(item.productId)
-      || !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 20) return null;
-    const key = String(item.productId);
-    quantities.set(key, (quantities.get(key) || 0) + item.qty);
-    if (quantities.get(key) > 20) return null;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) {
+    return null;
   }
-  return [...quantities].map(([productId, qty]) => ({ productId, qty }));
-};
+  // This is a demo project, so it refuses live keys: real money can never be charged.
+  if (!keyId.startsWith('rzp_test_')) {
+    throw new Error('Only Razorpay TEST keys (rzp_test_...) are allowed in this project.');
+  }
+  return new Razorpay({ key_id: keyId, key_secret: keySecret });
+}
 
-const fetchPricedCart = async (items) => {
-  const products = await Product.find({ _id: { $in: items.map((item) => item.productId) } }).lean();
-  const productMap = new Map(products.map((product) => [String(product._id), product]));
-  if (products.length !== items.length) return { error: 'A product in your cart is no longer available.' };
-
-  const pricedItems = [];
-  let amountPaise = 0;
+// Check the cart the browser sent: [{ productId, size, qty }, ...]
+// We only trust WHICH items and HOW MANY. Prices from the browser are ignored on purpose.
+// Returns the cleaned list, or null if anything is wrong.
+function readCart(items) {
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+    return null;
+  }
+  const lines = [];
   for (const item of items) {
-    const product = productMap.get(String(item.productId));
-    if (!product || !Number.isFinite(product.price) || product.price < 0) return { error: 'A product in your cart has an invalid price.' };
-    if (!Number.isInteger(product.stock) || product.stock < item.qty) return { error: `${product.name} does not have enough stock.` };
-    const pricePaise = Math.round(product.price * 100);
-    amountPaise += pricePaise * item.qty;
-    pricedItems.push({ productId: product._id, qty: item.qty, price: pricePaise / 100 });
-  }
-  if (!Number.isSafeInteger(amountPaise) || amountPaise < 1 || amountPaise > 100000000) {
-    return { error: 'Order total must be between ₹0.01 and ₹1,000,000.' };
-  }
-  return { pricedItems, amountPaise };
-};
-
-const verifyProviderPayment = async ({ orderId, paymentId, signature }) => {
-  const instance = getRazorpayClient();
-  if (!instance) return { error: 'Payment provider is not configured.' };
-  if (typeof orderId !== 'string' || typeof paymentId !== 'string' || typeof signature !== 'string' || !/^[a-f0-9]{64}$/i.test(signature)) {
-    return { error: 'Payment details are invalid.' };
-  }
-
-  const expected = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-    .update(`${orderId}|${paymentId}`)
-    .digest();
-  const supplied = Buffer.from(signature, 'hex');
-  if (supplied.length !== expected.length || !crypto.timingSafeEqual(expected, supplied)) {
-    return { error: 'Payment signature is invalid.' };
-  }
-
-  try {
-    const [order, payment] = await Promise.all([
-      instance.orders.fetch(orderId),
-      instance.payments.fetch(paymentId),
-    ]);
-    if (payment.order_id !== order.id || payment.status !== 'captured' || payment.amount !== order.amount || payment.currency !== 'INR') {
-      return { error: 'Payment is not captured for this order.' };
+    if (!item) {
+      return null;
     }
-    return { order, payment };
-  } catch (error) {
-    console.error('Razorpay verification lookup failed:', error.message);
-    return { error: 'Unable to confirm payment with the provider.' };
+    const productId = toId(item.productId);
+    const size = item.size;
+    const qty = Number(item.qty);
+    if (!productId || !SIZES.includes(size) || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY_PER_LINE) {
+      return null;
+    }
+
+    // If the same product and size appears twice, add the quantities together.
+    const sameLine = lines.find((line) => line.productId === productId && line.size === size);
+    if (sameLine) {
+      sameLine.qty = sameLine.qty + qty;
+      if (sameLine.qty > MAX_QTY_PER_LINE) {
+        return null;
+      }
+    } else {
+      lines.push({ productId, size, qty });
+    }
   }
-};
+  return lines;
+}
 
-const createOrder = async (req, res) => {
-  const instance = getRazorpayClient();
-  if (!instance) return res.status(503).json({ message: 'Razorpay is not configured. Set the provider keys to enable checkout.' });
-  const items = readCart(req.body?.items);
-  if (!items) return res.status(400).json({ message: 'Provide between 1 and 50 valid products with quantities from 1 to 20.' });
+// POST /api/payment/order   (logged in)   body: { items: [{ productId, size, qty }] }
+// Works out the total ON THE SERVER, creates a Razorpay order for exactly that amount,
+// and remembers what was priced (a "payment attempt") so the order can be saved later.
+async function startPayment(req, res) {
+  const razorpay = getRazorpay();
+  if (!razorpay) {
+    return res.status(503).json({ message: 'Payments are not set up. Add the Razorpay test keys to backend/.env.' });
+  }
+  const cart = readCart(req.body.items);
+  if (!cart) {
+    return res.status(400).json({ message: 'Your cart is not valid. Each item can have a quantity from 1 to 20.' });
+  }
 
+  // Price every line using the database, never the browser.
+  const pricedItems = [];
+  let totalPaise = 0;
+  for (const line of cart) {
+    const result = await query(
+      `SELECT p.name, p.price_paise, p.club_id, c.name AS club_name, v.stock
+       FROM products p
+       JOIN clubs c ON c.id = p.club_id
+       JOIN product_variants v ON v.product_id = p.id AND v.size = $2
+       WHERE p.id = $1`,
+      [line.productId, line.size],
+    );
+    const product = result.rows[0];
+    if (!product) {
+      return res.status(409).json({ message: `An item in your cart (size ${line.size}) is no longer sold.` });
+    }
+    if (product.stock < line.qty) {
+      return res.status(409).json({ message: `Only ${product.stock} of ${product.name} (${line.size}) left.` });
+    }
+
+    totalPaise = totalPaise + product.price_paise * line.qty;
+    // We copy the name, club and price now, so the saved order stays correct even if the product changes later.
+    pricedItems.push({
+      productId: line.productId,
+      clubId: product.club_id,
+      name: product.name,
+      clubName: product.club_name,
+      size: line.size,
+      qty: line.qty,
+      pricePaise: product.price_paise,
+    });
+  }
+  if (totalPaise < 100) {
+    return res.status(400).json({ message: 'The order total must be at least ₹1.' });
+  }
+
+  // Ask Razorpay to create an order for this exact amount (in paise).
+  let razorpayOrder;
   try {
-    const priced = await fetchPricedCart(items);
-    if (priced.error) return res.status(409).json({ message: priced.error });
-    const providerOrder = await instance.orders.create({
-      amount: priced.amountPaise,
+    razorpayOrder = await razorpay.orders.create({
+      amount: totalPaise,
       currency: 'INR',
-      receipt: `shopshere-${crypto.randomBytes(10).toString('hex')}`,
-      notes: { userId: String(req.user._id) },
-    });
-    await PaymentAttempt.create({
-      userId: req.user._id,
-      razorpayOrderId: providerOrder.id,
-      items: priced.pricedItems,
-      amountPaise: priced.amountPaise,
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-    });
-    return res.status(201).json({
-      id: providerOrder.id,
-      amount: providerOrder.amount,
-      currency: providerOrder.currency,
-      totalAmount: priced.amountPaise / 100,
-      keyId: process.env.RAZORPAY_KEY_ID,
+      receipt: `pecmerch-${Date.now()}`,
     });
   } catch (error) {
-    console.error('Payment order creation failed:', error.message);
-    return res.status(502).json({ message: 'Unable to start payment. Please try again.' });
+    // The Razorpay library puts its reason in error.error.description, e.g. "Authentication failed".
+    const reason = error.error ? error.error.description : error.message;
+    console.error('Razorpay order failed:', reason);
+    return res.status(502).json({ message: 'Could not reach Razorpay. Please try again.' });
   }
-};
 
-const verifyPayment = async (req, res) => {
+  // Remember what we priced. It expires after 24 hours.
+  await query(
+    `INSERT INTO payment_attempts (razorpay_order_id, user_id, items, amount_paise, expires_at)
+     VALUES ($1, $2, $3, $4, now() + interval '24 hours')`,
+    [razorpayOrder.id, req.user.id, JSON.stringify(pricedItems), totalPaise],
+  );
+
+  // The browser needs these to open the Razorpay payment window.
+  res.status(201).json({
+    razorpayOrderId: razorpayOrder.id,
+    amountPaise: totalPaise,
+    totalAmount: totalPaise / 100,
+    keyId: process.env.RAZORPAY_KEY_ID, // the PUBLIC key id; the secret never leaves the server
+  });
+}
+
+// Check that a payment really happened and is for the right amount.
+// Returns null if everything is fine, or an error message if not.
+async function checkPayment(razorpayOrderId, paymentId, signature, expectedPaise) {
+  const razorpay = getRazorpay();
+  if (!razorpay) {
+    return 'Payments are not set up on the server.';
+  }
+
+  // Check 1: the signature.
+  // Razorpay signs "<order id>|<payment id>" with our secret key. Only Razorpay and our
+  // server know that key, so a faker cannot make a valid signature.
+  const expectedSignature = crypto
+    .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+    .update(`${razorpayOrderId}|${paymentId}`)
+    .digest('hex');
+  const expected = Buffer.from(expectedSignature);
+  const received = Buffer.from(String(signature));
+  // timingSafeEqual compares in constant time, so an attacker can't guess the signature
+  // one character at a time by measuring how long the comparison takes.
+  if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
+    return 'The payment signature is not valid.';
+  }
+
+  // Check 2: ask Razorpay directly about this payment.
+  let payment;
   try {
-    const orderId = req.body?.razorpay_order_id;
-    const attempt = typeof orderId === 'string'
-      ? await PaymentAttempt.findOne({ razorpayOrderId: orderId, userId: req.user._id, status: 'pending' })
-      : null;
-    if (!attempt || attempt.expiresAt <= new Date()) return res.status(400).json({ message: 'Payment attempt is invalid or expired.' });
-    const result = await verifyProviderPayment({
-      orderId,
-      paymentId: req.body?.razorpay_payment_id,
-      signature: req.body?.razorpay_signature,
-    });
-    if (result.error) return res.status(400).json({ message: result.error });
-    if (result.order.amount !== attempt.amountPaise) return res.status(400).json({ message: 'Payment amount does not match the order.' });
-    return res.status(200).json({ verified: true, amount: result.payment.amount, currency: result.payment.currency });
+    payment = await razorpay.payments.fetch(paymentId);
   } catch (error) {
-    console.error('Payment verification failed:', error.message);
-    return res.status(500).json({ message: 'Unable to verify payment.' });
+    const reason = error.error ? error.error.description : error.message;
+    console.error('Razorpay payment lookup failed:', reason);
+    return 'Could not confirm the payment with Razorpay.';
   }
-};
+  if (payment.order_id !== razorpayOrderId) {
+    return 'This payment belongs to a different order.';
+  }
+  if (payment.status !== 'captured') {
+    return 'The payment has not been completed.';
+  }
+  if (payment.amount !== expectedPaise || payment.currency !== 'INR') {
+    return 'The amount paid does not match the order total.';
+  }
+  return null; // all good
+}
 
-module.exports = { createOrder, verifyPayment, readCart, fetchPricedCart, verifyProviderPayment };
+module.exports = { startPayment, checkPayment };

@@ -1,46 +1,54 @@
+import { Link } from 'react-router-dom';
 
-const textualStyle = {
-  maxWidth: '900px',
-  margin: '0 auto',
-  padding: '40px',
-  background: '#18181b',
-  borderRadius: '16px',
-  border: '1px solid rgba(255, 255, 255, 0.05)',
-  lineHeight: '1.8',
-  color: '#a1a1aa'
-};
+const Disclaimer = () => (
+  <article className="prose">
+    <h1>Disclaimer</h1>
+    <p className="prose-meta">Last updated 11 December 2026</p>
 
-const Disclaimer = () => {
-  return (
-    <div style={textualStyle}>
-      <h2 style={{ color: '#fff', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '15px' }}>
-        Legal & Site Disclaimer
-      </h2>
-      
-      <p style={{ marginBottom: '20px' }}>
-        Shopshere is a portfolio demonstration. Products, accounts, order flows, and media are sample application data; this project is not a live retail business.
-      </p>
+    <p className="callout">
+      PEC Merch is a student portfolio project that shows how an online store for club merchandise works.
+      It is not a real shop: nothing here is for sale, no money is charged and nothing is shipped.
+    </p>
 
-      <h4 style={{ color: '#f97316', marginTop: '25px', marginBottom: '10px' }}>1. Accuracy of Materials</h4>
-      <p style={{ marginBottom: '15px' }}>
-        Product information and images are illustrative. They do not represent a promise that an item exists, is available, or can be delivered.
-      </p>
+    <h2>Not affiliated with PEC or its clubs</h2>
+    <p>
+      The college, club and fest names are used only to make the demo realistic. PEC Merch is not run,
+      endorsed or approved by Punjab Engineering College, Chandigarh, or by any club or fest named on this site.
+      The product pictures and club colours are illustrations made for this project, not official logos or merchandise.
+    </p>
 
-      <h4 style={{ color: '#f97316', marginTop: '25px', marginBottom: '10px' }}>2. Payment Processing Restrictions</h4>
-      <p style={{ marginBottom: '15px' }}>
-        Checkout is restricted to Razorpay test-mode keys. Use test payment methods only. This project does not process live purchases, returns, or refunds.
-      </p>
+    <h2>Payments are test payments</h2>
+    <p>
+      Checkout uses Razorpay in test mode. A test payment goes through the same steps as a real one, but no money moves.
+      Never enter a real card number, UPI ID or bank details. Use the test details shown on the checkout page instead.
+    </p>
 
-      <h4 style={{ color: '#f97316', marginTop: '25px', marginBottom: '10px' }}>3. External Binding Links</h4>
-      <p style={{ marginBottom: '15px' }}>
-        Third-party services such as Razorpay, MongoDB, Cloudinary, and email require separate credentials and are outside the application's control. Keep secrets out of source control.
-      </p>
+    <h2>Products, prices and stock</h2>
+    <p>
+      Every product, price, size and stock level is sample data. Placing an order saves it in the project&apos;s
+      database so the whole flow can be shown from cart to delivery status. It is not a promise to make or deliver anything.
+    </p>
 
-      <p style={{ marginTop: '30px', fontStyle: 'italic', fontSize: '0.9rem' }}>
-        Do not submit real payment details, sensitive personal information, or data belonging to other people.
-      </p>
-    </div>
-  );
-};
+    <h2>Your data</h2>
+    <ul>
+      <li>An account stores your name, your email address and a hashed version of your password. The password itself is never stored.</li>
+      <li>An order stores the delivery address you type at checkout.</li>
+      <li>If the person running the demo has set up email, the store sends an order confirmation to the address you signed up with.</li>
+      <li>A made-up name and address work just as well. There is no reason to give real personal details.</li>
+    </ul>
+
+    <h2>Services this site uses</h2>
+    <p>
+      Razorpay handles the payment window, Cloudinary stores product photos that admins upload, Gmail sends order
+      emails and Google Fonts serves the typeface. Each service has its own terms and privacy policy.
+    </p>
+
+    <h2>Questions</h2>
+    <p>
+      For how returns would work, see the <Link to="/return">returns page</Link>. For questions about the project
+      itself, read the <Link to="/about">About page</Link>.
+    </p>
+  </article>
+);
 
 export default Disclaimer;

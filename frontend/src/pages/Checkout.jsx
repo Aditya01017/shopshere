@@ -1,123 +1,170 @@
+// Checkout: the student enters a delivery address and pays with Razorpay.
+//
+// The 3 steps (the server side is in backend/controllers/paymentController.js and orderController.js):
+//   1. POST /api/payment/order  -> the server prices the cart itself and creates a Razorpay order
+//   2. Open the Razorpay window -> the student pays; Razorpay gives us a payment id and a signature
+//   3. POST /api/orders         -> the server checks the payment is real, then saves the order
 import { useContext, useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { clearCart } from '../redux/cartSlice';
+import { formatPrice } from '../utils/format';
+import { api } from '../api';
+import '../styles/cart.css';
 
-const Checkout = () => {
+function Checkout() {
   const { user } = useContext(AuthContext);
   const cartItems = useSelector((state) => state.cart.cartItems);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [isPaying, setIsPaying] = useState(false);
+
+  const [fullName, setFullName] = useState('');
+  const [street, setStreet] = useState('');
+  const [city, setCity] = useState('Chandigarh');
+  const [postalCode, setPostalCode] = useState('160012');
+  const [country, setCountry] = useState('India');
+  const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
-  const [serverTotal, setServerTotal] = useState(null);
-  const [address, setAddress] = useState({ fullName: '', street: '', city: '', postalCode: '', country: '' });
-  const totalPrice = cartItems.reduce((total, item) => total + Number(item.price || 0) * Number(item.qty || 0), 0);
 
-  const handlePayment = async () => {
-    if (!user?.token) {
-      navigate('/login');
-      return;
-    }
-    if (cartItems.length === 0) {
-      setError('Your cart is empty.');
-      return;
-    }
+  let total = 0;
+  for (const item of cartItems) {
+    total = total + item.price * item.qty;
+  }
 
-    setIsPaying(true);
-    setError('');
+  // Step 3: runs after Razorpay says the payment went through.
+  async function saveOrder(razorpayResponse) {
     try {
-      const headers = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${user.token}`,
-      };
-      const orderRes = await fetch('/api/payment/order', {
+      const order = await api('/orders', {
         method: 'POST',
-        headers,
-        body: JSON.stringify({ items: cartItems.map(({ productId, qty }) => ({ productId, qty })) }),
-      });
-      const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.message || 'Unable to start checkout.');
-      setServerTotal(orderData.totalAmount);
-
-      if (!window.Razorpay) throw new Error('The payment window did not load. Refresh the page and try again.');
-      const checkout = new window.Razorpay({
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: 'Shopshere',
-        description: 'Order payment',
-        order_id: orderData.id,
-        handler: async (paymentResponse) => {
-          try {
-            const verifyRes = await fetch('/api/payment/verify', {
-              method: 'POST',
-              headers,
-              body: JSON.stringify(paymentResponse),
-            });
-            const verifyData = await verifyRes.json();
-            if (!verifyRes.ok || !verifyData.verified) throw new Error(verifyData.message || 'Payment could not be verified.');
-
-            const saveOrderRes = await fetch('/api/orders', {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({ ...paymentResponse, address }),
-            });
-            const savedOrder = await saveOrderRes.json();
-            if (!saveOrderRes.ok) {
-              throw new Error(savedOrder.message || 'Payment was received, but the order could not be saved. Contact support with your payment reference.');
-            }
-            dispatch(clearCart());
-            navigate('/ordersuccess', { state: { orderId: savedOrder._id } });
-          } catch (callbackError) {
-            setError(callbackError.message || 'Payment processing failed. Please contact support before paying again.');
-          } finally {
-            setIsPaying(false);
-          }
+        token: user.token,
+        body: {
+          razorpay_order_id: razorpayResponse.razorpay_order_id,
+          razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+          razorpay_signature: razorpayResponse.razorpay_signature,
+          address: { fullName, street, city, postalCode, country },
         },
-        prefill: { name: address.fullName, email: user.email },
-        theme: { color: '#f97316' },
-        modal: { ondismiss: () => setIsPaying(false) },
       });
-      checkout.on('payment.failed', (event) => {
-        setError(event.error?.description || 'Payment failed. Please try again.');
-        setIsPaying(false);
-      });
-      checkout.open();
-    } catch (requestError) {
-      setError(requestError.message || 'Unable to start payment. Please try again.');
-      setIsPaying(false);
+      dispatch(clearCart());
+      navigate('/order-success', { state: { orderId: order.id } });
+    } catch (err) {
+      setError(`${err.message} Your payment reference is ${razorpayResponse.razorpay_payment_id}.`);
     }
-  };
+    setPaying(false);
+  }
 
-  const handleSubmit = (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
-    handlePayment();
-  };
+    setError('');
+    setPaying(true);
+
+    // Step 1: send only WHAT is in the cart (ids, sizes, quantities). The server decides the price.
+    const items = [];
+    for (const item of cartItems) {
+      items.push({ productId: item.productId, size: item.size, qty: item.qty });
+    }
+
+    let payment;
+    try {
+      payment = await api('/payment/order', { method: 'POST', token: user.token, body: { items } });
+    } catch (err) {
+      setError(err.message);
+      setPaying(false);
+      return;
+    }
+
+    // Step 2: open the Razorpay window. window.Razorpay comes from the script in index.html.
+    if (!window.Razorpay) {
+      setError('The payment window did not load. Refresh the page and try again.');
+      setPaying(false);
+      return;
+    }
+    const razorpayWindow = new window.Razorpay({
+      key: payment.keyId,
+      order_id: payment.razorpayOrderId,
+      amount: payment.amountPaise,
+      currency: 'INR',
+      name: 'PEC Merch',
+      description: 'PEC club merchandise',
+      prefill: { name: fullName, email: user.email },
+      theme: { color: '#2D47A6' },
+      handler: saveOrder, // Razorpay calls this when the payment succeeds
+      modal: {
+        ondismiss: () => setPaying(false), // the student closed the window without paying
+      },
+    });
+    razorpayWindow.on('payment.failed', (response) => {
+      setError(response.error.description || 'The payment failed. Please try again.');
+      setPaying(false);
+    });
+    razorpayWindow.open();
+  }
+
+  if (cartItems.length === 0) {
+    return (
+      <>
+        <h1 className="page-title">Checkout</h1>
+        <div className="empty-state">
+          <p>Your cart is empty, so there is nothing to pay for.</p>
+          <Link to="/shop" className="btn">Browse the shop</Link>
+        </div>
+      </>
+    );
+  }
 
   return (
-    <div className="checkout-container">
-      <h2>Checkout</h2>
-      <div className="checkout-content">
-        <form onSubmit={handleSubmit} className="shipping-form">
-          <h3>Shipping Address</h3>
-          {error && <div role="alert" className="checkout-error">{error}</div>}
-          <input type="text" maxLength={150} placeholder="Full Name" required value={address.fullName} onChange={(event) => setAddress({ ...address, fullName: event.target.value })} />
-          <input type="text" maxLength={150} placeholder="Street" required value={address.street} onChange={(event) => setAddress({ ...address, street: event.target.value })} />
-          <input type="text" maxLength={150} placeholder="City" required value={address.city} onChange={(event) => setAddress({ ...address, city: event.target.value })} />
-          <input type="text" maxLength={150} placeholder="Postal Code" required value={address.postalCode} onChange={(event) => setAddress({ ...address, postalCode: event.target.value })} />
-          <input type="text" maxLength={150} placeholder="Country" required value={address.country} onChange={(event) => setAddress({ ...address, country: event.target.value })} />
-          <div className="checkout-summary">
-            <h4>Total to Pay: ₹{(serverTotal ?? totalPrice).toFixed(2)}</h4>
-            <button type="submit" className="btn" disabled={isPaying || cartItems.length === 0}>
-              {isPaying ? 'Opening secure payment…' : 'Pay Now'}
-            </button>
+    <>
+      <h1 className="page-title">Checkout</h1>
+      <p className="page-lede">Tell us where to deliver, then pay in the Razorpay window.</p>
+      <div className="cart-layout">
+        <form id="checkout-form" onSubmit={handleSubmit} className="panel checkout-form">
+          <h2>Delivery details</h2>
+          {error && <div role="alert" className="notice notice-error">{error}</div>}
+          <label className="field">
+            Full name
+            <input className="input" required maxLength={150} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          </label>
+          <label className="field">
+            Hostel and room number, or street address
+            <input className="input" required maxLength={150} autoComplete="street-address" value={street} onChange={(e) => setStreet(e.target.value)} />
+          </label>
+          <div className="form-row">
+            <label className="field">
+              City
+              <input className="input" required maxLength={150} autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} />
+            </label>
+            <label className="field">
+              PIN code
+              <input className="input" required maxLength={150} inputMode="numeric" autoComplete="postal-code" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
+            </label>
           </div>
+          <label className="field">
+            Country
+            <input className="input" required maxLength={150} autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} />
+          </label>
         </form>
+
+        <aside className="panel summary">
+          <h2>Your order</h2>
+          {cartItems.map((item) => (
+            <div key={`${item.productId}-${item.size}`} className="summary-line">
+              <img src={item.imageUrl} alt="" />
+              <span>{item.name}<small>Size {item.size}, qty {item.qty}</small></span>
+              <span>{formatPrice(item.price * item.qty)}</span>
+            </div>
+          ))}
+          <div className="summary-row total"><span>Total to pay</span><span>{formatPrice(total)}</span></div>
+          <button type="submit" form="checkout-form" className="btn btn-block" disabled={paying}>
+            {paying ? 'Opening secure payment…' : `Pay ${formatPrice(total)}`}
+          </button>
+          <p className="test-card">
+            Test mode: no real money moves. In the Razorpay window, pay with UPI ID <strong>success@razorpay</strong> or one of
+            Razorpay&apos;s <a className="text-link" href="https://razorpay.com/docs/payments/payments/test-card-details/" target="_blank" rel="noreferrer">test cards</a>.
+          </p>
+        </aside>
       </div>
-    </div>
+    </>
   );
-};
+}
 
 export default Checkout;

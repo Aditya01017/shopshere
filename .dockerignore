@@ -1,0 +1,15 @@
+**
+!backend/
+!backend/**/*.js
+!backend/*.js
+!backend/schema.sql
+!backend/package*.json
+!frontend/
+!frontend/src/**
+!frontend/public/**
+!frontend/package*.json
+!frontend/index.html
+!frontend/vite.config.js
+**/node_modules
+**/.env*
+**/uploads

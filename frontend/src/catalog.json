@@ -1,0 +1,670 @@
+{
+  "clubs": [
+    {
+      "name": "PECFEST",
+      "slug": "pecfest",
+      "description": "Merch from PEC's annual techno-cultural fest.",
+      "id": 1,
+      "productCount": 2
+    },
+    {
+      "name": "ACM-CSS",
+      "slug": "acm-css",
+      "description": "The computer science society: batch hoodies and coding tees.",
+      "id": 2,
+      "productCount": 2
+    },
+    {
+      "name": "Entrepreneurship Cell",
+      "slug": "entrepreneurship-cell",
+      "description": "E-Summit merchandise from the E-Cell.",
+      "id": 3,
+      "productCount": 1
+    },
+    {
+      "name": "IEEE Student Branch",
+      "slug": "ieee",
+      "description": "IEEE PEC and its Techno Busters hovercraft team.",
+      "id": 4,
+      "productCount": 1
+    },
+    {
+      "name": "Speakers Association and Study Circle",
+      "slug": "sasc",
+      "description": "SAASC, with its Cognition quiz club and MUNSoc.",
+      "id": 5,
+      "productCount": 3
+    },
+    {
+      "name": "SAE PEC",
+      "slug": "sae-pec",
+      "description": "The college motorsport team.",
+      "id": 6,
+      "productCount": 1
+    },
+    {
+      "name": "ASCE PEC Chapter",
+      "slug": "asce-pec",
+      "description": "The civil engineering society, since 2014.",
+      "id": 7,
+      "productCount": 1
+    },
+    {
+      "name": "Astronomy and Space Physics Society",
+      "slug": "asps",
+      "description": "ASPS: star parties, telescopes and space talks.",
+      "id": 8,
+      "productCount": 1
+    },
+    {
+      "name": "Career Development and Guidance Centre",
+      "slug": "cdgc",
+      "description": "CDGC: the college's placement cell.",
+      "id": 9,
+      "productCount": 2
+    },
+    {
+      "name": "PEC Gaming Community",
+      "slug": "pec-gaming",
+      "description": "Esports teams and LAN nights.",
+      "id": 10,
+      "productCount": 1
+    },
+    {
+      "name": "Music Club",
+      "slug": "music-club",
+      "description": "Music club merchandise.",
+      "id": 11,
+      "productCount": 1
+    },
+    {
+      "name": "Dramatics Club",
+      "slug": "dramatics-club",
+      "description": "Dramatics club merchandise.",
+      "id": 12,
+      "productCount": 0
+    },
+    {
+      "name": "Robotics Society",
+      "slug": "robotics-society",
+      "description": "Robotics society merchandise.",
+      "id": 13,
+      "productCount": 0
+    },
+    {
+      "name": "Art and Photography Club",
+      "slug": "art-photography-club",
+      "description": "Art and photography club merchandise.",
+      "id": 14,
+      "productCount": 0
+    },
+    {
+      "name": "English Editorial Board",
+      "slug": "english-editorial-board",
+      "description": "Editorial board merchandise.",
+      "id": 15,
+      "productCount": 0
+    },
+    {
+      "name": "ASME PEC",
+      "slug": "asme-pec",
+      "description": "Mechanical engineering society merchandise.",
+      "id": 16,
+      "productCount": 0
+    },
+    {
+      "name": "NSS PEC",
+      "slug": "nss-pec",
+      "description": "National Service Scheme merchandise.",
+      "id": 17,
+      "productCount": 0
+    },
+    {
+      "name": "Rotaract Club",
+      "slug": "rotaract-club",
+      "description": "Rotaract club merchandise.",
+      "id": 18,
+      "productCount": 0
+    },
+    {
+      "name": "Energy and Environment Society",
+      "slug": "energy-environment-society",
+      "description": "Sustainability society merchandise.",
+      "id": 19,
+      "productCount": 0
+    },
+    {
+      "name": "Aeromodelling Club",
+      "slug": "aeromodelling-club",
+      "description": "Aeromodelling club merchandise.",
+      "id": 20,
+      "productCount": 0
+    }
+  ],
+  "products": [
+    {
+      "name": "PECFEST '25 Crescent Mirage Hoodie",
+      "description": "Navy fleece hoodie with the neon \"A Crescent Mirage\" fest artwork printed large on the back.",
+      "category": "Hoodies",
+      "price": 1099,
+      "id": 1,
+      "clubId": 1,
+      "clubName": "PECFEST",
+      "images": [
+        "/products/pecfest-crescent-mirage-hoodie-1.jpg"
+      ],
+      "imageUrl": "/products/pecfest-crescent-mirage-hoodie-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 6
+        },
+        {
+          "size": "M",
+          "stock": 14
+        },
+        {
+          "size": "L",
+          "stock": 12
+        },
+        {
+          "size": "XL",
+          "stock": 4
+        },
+        {
+          "size": "XXL",
+          "stock": 0
+        }
+      ],
+      "totalStock": 36
+    },
+    {
+      "name": "PECFEST Crest Hoodie",
+      "description": "Black hoodie with a small embroidered fest crest on the chest. Plain back, kangaroo pocket.",
+      "category": "Hoodies",
+      "price": 999,
+      "id": 2,
+      "clubId": 1,
+      "clubName": "PECFEST",
+      "images": [
+        "/products/pecfest-crest-hoodie-1.jpg"
+      ],
+      "imageUrl": "/products/pecfest-crest-hoodie-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 8
+        },
+        {
+          "size": "M",
+          "stock": 15
+        },
+        {
+          "size": "L",
+          "stock": 15
+        },
+        {
+          "size": "XL",
+          "stock": 6
+        }
+      ],
+      "totalStock": 44
+    },
+    {
+      "name": "ACM 2027 Batch Hoodie",
+      "description": "Black hoodie for the class of 2027, with the ACM badge on the front and \"ACM CSS, Punjab Engineering College\" across the shoulders.",
+      "category": "Hoodies",
+      "price": 1099,
+      "id": 3,
+      "clubId": 2,
+      "clubName": "ACM-CSS",
+      "images": [
+        "/products/acm-2027-hoodie-1.jpg",
+        "/products/acm-2027-hoodie-2.jpg",
+        "/products/acm-2027-hoodie-3.jpg"
+      ],
+      "imageUrl": "/products/acm-2027-hoodie-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 5
+        },
+        {
+          "size": "M",
+          "stock": 12
+        },
+        {
+          "size": "L",
+          "stock": 12
+        },
+        {
+          "size": "XL",
+          "stock": 3
+        }
+      ],
+      "totalStock": 32
+    },
+    {
+      "name": "DSA N DEV '27 Tee",
+      "description": "Black cotton tee from the DSA and development bootcamp. Front logo, PEC Chandigarh print on the back.",
+      "category": "T-Shirts",
+      "price": 449,
+      "id": 4,
+      "clubId": 2,
+      "clubName": "ACM-CSS",
+      "images": [
+        "/products/dsa-n-dev-27-tee-1.jpg",
+        "/products/dsa-n-dev-27-tee-2.jpg"
+      ],
+      "imageUrl": "/products/dsa-n-dev-27-tee-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 10
+        },
+        {
+          "size": "M",
+          "stock": 18
+        },
+        {
+          "size": "L",
+          "stock": 18
+        },
+        {
+          "size": "XL",
+          "stock": 6
+        },
+        {
+          "size": "XXL",
+          "stock": 2
+        }
+      ],
+      "totalStock": 54
+    },
+    {
+      "name": "E-Summit '26 Hoodie",
+      "description": "Charcoal hoodie with the \"Legacies Beyond Time\" E-Summit '26 print in green.",
+      "category": "Hoodies",
+      "price": 1049,
+      "id": 5,
+      "clubId": 3,
+      "clubName": "Entrepreneurship Cell",
+      "images": [
+        "/products/esummit-26-hoodie-1.jpg"
+      ],
+      "imageUrl": "/products/esummit-26-hoodie-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 4
+        },
+        {
+          "size": "M",
+          "stock": 10
+        },
+        {
+          "size": "L",
+          "stock": 10
+        },
+        {
+          "size": "XL",
+          "stock": 3
+        }
+      ],
+      "totalStock": 27
+    },
+    {
+      "name": "Techno Busters Tee",
+      "description": "Navy tee of the Techno Busters hovercraft team, IEEE PEC. Robot-arm logo on the front, team name on the back.",
+      "category": "T-Shirts",
+      "price": 499,
+      "id": 6,
+      "clubId": 4,
+      "clubName": "IEEE Student Branch",
+      "images": [
+        "/products/techno-busters-tee-1.jpg",
+        "/products/techno-busters-tee-2.jpg",
+        "/products/techno-busters-tee-3.jpg"
+      ],
+      "imageUrl": "/products/techno-busters-tee-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 8
+        },
+        {
+          "size": "M",
+          "stock": 14
+        },
+        {
+          "size": "L",
+          "stock": 14
+        },
+        {
+          "size": "XL",
+          "stock": 5
+        },
+        {
+          "size": "XXL",
+          "stock": 2
+        }
+      ],
+      "totalStock": 43
+    },
+    {
+      "name": "SAASC Classic Hoodie",
+      "description": "Black hoodie with the SAASC letter blocks and \"Speakers Association and Study Circle\" across the chest.",
+      "category": "Hoodies",
+      "price": 999,
+      "id": 7,
+      "clubId": 5,
+      "clubName": "Speakers Association and Study Circle",
+      "images": [
+        "/products/saasc-hoodie-1.jpg"
+      ],
+      "imageUrl": "/products/saasc-hoodie-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 6
+        },
+        {
+          "size": "M",
+          "stock": 12
+        },
+        {
+          "size": "L",
+          "stock": 12
+        },
+        {
+          "size": "XL",
+          "stock": 4
+        }
+      ],
+      "totalStock": 34
+    },
+    {
+      "name": "Cognition × SAASC Tee",
+      "description": "White cotton tee with the purple Cognition quiz club crest.",
+      "category": "T-Shirts",
+      "price": 449,
+      "id": 8,
+      "clubId": 5,
+      "clubName": "Speakers Association and Study Circle",
+      "images": [
+        "/products/cognition-saasc-tee-1.jpg",
+        "/products/cognition-saasc-tee-2.jpg"
+      ],
+      "imageUrl": "/products/cognition-saasc-tee-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 10
+        },
+        {
+          "size": "M",
+          "stock": 16
+        },
+        {
+          "size": "L",
+          "stock": 16
+        },
+        {
+          "size": "XL",
+          "stock": 6
+        },
+        {
+          "size": "XXL",
+          "stock": 3
+        }
+      ],
+      "totalStock": 51
+    },
+    {
+      "name": "MUNSoc × SAASC Tote Bag",
+      "description": "Heavy natural-canvas tote with the MUNSoc laurel crest. Fits a laptop and a stack of position papers.",
+      "category": "Accessories",
+      "price": 349,
+      "id": 9,
+      "clubId": 5,
+      "clubName": "Speakers Association and Study Circle",
+      "images": [
+        "/products/munsoc-saasc-tote-1.jpg",
+        "/products/munsoc-saasc-tote-2.jpg"
+      ],
+      "imageUrl": "/products/munsoc-saasc-tote-1.jpg",
+      "sizes": [
+        {
+          "size": "One Size",
+          "stock": 40
+        }
+      ],
+      "totalStock": 40
+    },
+    {
+      "name": "SAE PEC Racing Tee",
+      "description": "Black tee with the orange and blue SAE PEC wings on the front and a small motorsport mark on the back.",
+      "category": "T-Shirts",
+      "price": 499,
+      "id": 10,
+      "clubId": 6,
+      "clubName": "SAE PEC",
+      "images": [
+        "/products/sae-racing-tee-1.jpg",
+        "/products/sae-racing-tee-2.jpg",
+        "/products/sae-racing-tee-3.jpg"
+      ],
+      "imageUrl": "/products/sae-racing-tee-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 6
+        },
+        {
+          "size": "M",
+          "stock": 14
+        },
+        {
+          "size": "L",
+          "stock": 14
+        },
+        {
+          "size": "XL",
+          "stock": 5
+        },
+        {
+          "size": "XXL",
+          "stock": 2
+        }
+      ],
+      "totalStock": 41
+    },
+    {
+      "name": "ASCE Blueprint Hoodie",
+      "description": "Heather-grey hoodie with the ASCE PEC Chapter badge on the front and \"Est. 2014\" across the back.",
+      "category": "Hoodies",
+      "price": 999,
+      "id": 11,
+      "clubId": 7,
+      "clubName": "ASCE PEC Chapter",
+      "images": [
+        "/products/asce-blueprint-hoodie-1.jpg",
+        "/products/asce-blueprint-hoodie-2.jpg",
+        "/products/asce-blueprint-hoodie-3.jpg"
+      ],
+      "imageUrl": "/products/asce-blueprint-hoodie-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 5
+        },
+        {
+          "size": "M",
+          "stock": 10
+        },
+        {
+          "size": "L",
+          "stock": 10
+        },
+        {
+          "size": "XL",
+          "stock": 3
+        }
+      ],
+      "totalStock": 28
+    },
+    {
+      "name": "ASPS Astronomy Tee",
+      "description": "Black tee with a fine-line planet and observatory print from the Astronomy and Space Physics Society.",
+      "category": "T-Shirts",
+      "price": 449,
+      "id": 12,
+      "clubId": 8,
+      "clubName": "Astronomy and Space Physics Society",
+      "images": [
+        "/products/asps-astronomy-tee-1.jpg"
+      ],
+      "imageUrl": "/products/asps-astronomy-tee-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 8
+        },
+        {
+          "size": "M",
+          "stock": 12
+        },
+        {
+          "size": "L",
+          "stock": 12
+        },
+        {
+          "size": "XL",
+          "stock": 4
+        }
+      ],
+      "totalStock": 36
+    },
+    {
+      "name": "PEC Varsity Jacket",
+      "description": "Navy wool-blend varsity jacket with cream sleeves, a chenille PEC patch and the college crest.",
+      "category": "Jackets",
+      "price": 1899,
+      "id": 13,
+      "clubId": 9,
+      "clubName": "Career Development and Guidance Centre",
+      "images": [
+        "/products/pec-varsity-jacket-1.jpg"
+      ],
+      "imageUrl": "/products/pec-varsity-jacket-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 3
+        },
+        {
+          "size": "M",
+          "stock": 6
+        },
+        {
+          "size": "L",
+          "stock": 6
+        },
+        {
+          "size": "XL",
+          "stock": 2
+        }
+      ],
+      "totalStock": 17
+    },
+    {
+      "name": "CDGC Steel Tumbler",
+      "description": "Matte-black insulated steel tumbler, 500 ml, with the CDGC seal etched on the side.",
+      "category": "Accessories",
+      "price": 599,
+      "id": 14,
+      "clubId": 9,
+      "clubName": "Career Development and Guidance Centre",
+      "images": [
+        "/products/cdgc-tumbler-1.jpg",
+        "/products/cdgc-tumbler-2.jpg"
+      ],
+      "imageUrl": "/products/cdgc-tumbler-1.jpg",
+      "sizes": [
+        {
+          "size": "One Size",
+          "stock": 30
+        }
+      ],
+      "totalStock": 30
+    },
+    {
+      "name": "PEC Gaming Community Tee",
+      "description": "Black tee with the PEC Gaming Community wordmark printed across the back.",
+      "category": "T-Shirts",
+      "price": 449,
+      "id": 15,
+      "clubId": 10,
+      "clubName": "PEC Gaming Community",
+      "images": [
+        "/products/pec-gaming-tee-1.jpg"
+      ],
+      "imageUrl": "/products/pec-gaming-tee-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 8
+        },
+        {
+          "size": "M",
+          "stock": 14
+        },
+        {
+          "size": "L",
+          "stock": 14
+        },
+        {
+          "size": "XL",
+          "stock": 6
+        },
+        {
+          "size": "XXL",
+          "stock": 2
+        }
+      ],
+      "totalStock": 44
+    },
+    {
+      "name": "Music and Dramatics Sweatshirt",
+      "description": "Bottle-green crew-neck sweatshirt from the PEC cultural clubs, with a guitar and theatre-masks print.",
+      "category": "Sweatshirts",
+      "price": 849,
+      "id": 16,
+      "clubId": 11,
+      "clubName": "Music Club",
+      "images": [
+        "/products/music-dramatics-sweatshirt-1.jpg"
+      ],
+      "imageUrl": "/products/music-dramatics-sweatshirt-1.jpg",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 5
+        },
+        {
+          "size": "M",
+          "stock": 10
+        },
+        {
+          "size": "L",
+          "stock": 10
+        },
+        {
+          "size": "XL",
+          "stock": 4
+        }
+      ],
+      "totalStock": 29
+    }
+  ]
+}

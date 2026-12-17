@@ -1,37 +1,43 @@
+const ReturnPolicy = () => (
+  <article className="prose">
+    <h1>Returns and exchanges</h1>
+    <p className="prose-meta">Last updated 11 December 2026</p>
 
-const textualStyle = {
-  maxWidth: '900px',
-  margin: '0 auto',
-  padding: '40px',
-  background: '#18181b',
-  borderRadius: '16px',
-  border: '1px solid rgba(255, 255, 255, 0.05)',
-  lineHeight: '1.8',
-  color: '#a1a1aa'
-};
+    <p className="callout">
+      This is a demo store, so no returns or refunds are processed. The policy below describes how returns would
+      work if the clubs sold through this site for real. The last section lists what the demo does today.
+    </p>
 
-const ReturnPolicy = () => {
-  return (
-    <div style={textualStyle}>
-      <h2 style={{ color: '#fff', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '15px' }}>
-        Demo Orders and Refunds
-      </h2>
-      
-      <p style={{ marginBottom: '20px' }}>
-        Shopshere is a portfolio demonstration, not a live store. It does not sell or ship merchandise and does not accept return or refund requests.
-      </p>
+    <h2>Wrong size</h2>
+    <p>
+      Exchange an item for another size within 7 days of delivery. It must be unworn and unwashed, with its tags on.
+      The exchange depends on the new size being in stock. If it is not, you get a refund instead.
+    </p>
 
-      <h4 style={{ color: '#f97316', marginTop: '25px', marginBottom: '10px' }}>Payment testing</h4>
-      <p style={{ marginBottom: '15px' }}>
-        Checkout is restricted to Razorpay test-mode credentials. Use only the provider's documented test methods and never submit real card or bank details.
-      </p>
+    <h2>Damaged or wrong item</h2>
+    <p>
+      Report it within 48 hours of delivery with a photo of the item and the label. The club replaces it or refunds you in full.
+      You do not pay anything to send it back.
+    </p>
 
-      <h4 style={{ color: '#f97316', marginTop: '25px', marginBottom: '10px' }}>Refunds and support</h4>
-      <p style={{ marginBottom: '15px' }}>
-        Returns, shipping, customer support, and automated refunds are not implemented. Test payments must not be treated as purchases.
-      </p>
-    </div>
-  );
-};
+    <h2>Items that cannot be returned</h2>
+    <ul>
+      <li>Sticker packs and other One Size items once their packaging is opened.</li>
+      <li>Items printed with a fest year, after that fest has ended.</li>
+    </ul>
+
+    <h2>Refunds</h2>
+    <p>
+      Refunds go back to the original payment method through Razorpay within 5 to 7 working days after the club receives the item.
+    </p>
+
+    <h2>What the demo does today</h2>
+    <ul>
+      <li>Orders move from Pending to Shipped to Delivered, one step at a time, when an admin updates them.</li>
+      <li>There is no cancel, return or refund button yet. Those would be the next features to build.</li>
+      <li>All payments are Razorpay test payments, so there is never any real money to refund.</li>
+    </ul>
+  </article>
+);
 
 export default ReturnPolicy;

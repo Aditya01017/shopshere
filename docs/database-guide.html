@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEC Merch database guide</title>
+<meta name="description" content="A beginner-to-interview guide to the PostgreSQL database behind a college club merchandise store. Readers scroll through chapters on tables and keys, step-by-step schema design, normalization from 1NF to BCNF, ER diagrams in crow's foot notation, constraints, transactions and indexes. Looks like a clean textbook chapter with a blue title band, rendered diagrams and copyable SQL. Also a DBMS study guide, schema reference and ERD cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, exact textbook chapter for a student teaching their friends.
+   IDEA: the lab handout a professor gives for one real project's database.
+   PICTURE: the big-picture ER diagram of the 7 tables, large, in the title band.
+   COLOUR and TYPE: the shop's own paper, ink and PEC blue; Archivo like the shop, JetBrains Mono for SQL.
+   LAYOUT: blue title band with the diagram, a row of section links, one reading column with wide tables and figures. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f2,#121418);--surface:light-dark(#ffffff,#1a1d23);--ink:light-dark(#17191d,#e6e8eb);
+  --muted:light-dark(#5a6069,#a2a9b3);--rule:light-dark(#dde0e3,#2c3139);--blue:light-dark(#2d47a6,#8ea2ec);
+  --band:light-dark(#2d47a6,#1b2550);--tint:light-dark(#e4e9f7,#1f2a4d);--amber:light-dark(#9a6a0d,#d9a441);
+  --amber-tint:light-dark(#f8efc9,#2e2612);--code-bg:#17191d;--code-ink:#e6e8eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 'Archivo','Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.86em;background:var(--tint);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.hero{background:var(--band);color:#fff}
+.hero-in{max-width:1120px;margin:0 auto}
+.hero h1{font-size:clamp(34px,5.2vw,52px);line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacing:-.01em;text-wrap:balance;max-width:16ch}
+.lede{font-size:clamp(17px,1.6vw,19px);max-width:62ch;margin:0 0 28px;color:#dfe5fa}
+.lede code{background:rgba(255,255,255,.14);color:#fff}
+.hero-fig{background:var(--surface);border-radius:16px;padding:clamp(12px,2.5vw,28px);color:var(--ink)}
+.hero-fig{overflow-x:auto}
+.cap{font-size:14px;color:var(--muted);margin:10px 0 0}
+.toc{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--surface);border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:thin}
+@media (min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:9px 12px;border-radius:8px;white-space:nowrap;min-height:40px;display:flex;align-items:center;gap:6px}
+.toc a b{color:var(--blue);font-weight:600}
+.toc a:hover,.toc a.on{background:var(--tint)}
+.toc a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.doc{max-width:1000px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+.doc>*{max-width:720px}
+.doc>.tbl,.doc>.dia,.doc>.code{max-width:none}
+.doc h2{font-size:clamp(26px,3.2vw,34px);line-height:1.15;margin:64px 0 16px;padding-top:28px;border-top:2px solid var(--ink);font-weight:700;text-wrap:balance}
+.doc h2:first-child{margin-top:40px}
+.doc h3{font-size:21px;line-height:1.25;margin:40px 0 10px;font-weight:600}
+.doc p,.doc li{max-width:68ch}
+.doc li{margin:4px 0}
+.doc hr{display:none}
+.tbl{overflow-x:auto;margin:18px 0 26px;background:var(--surface);border:1px solid var(--rule);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;background:var(--tint);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+.dia{margin:20px 0 30px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:20px;overflow-x:auto}
+.mermaid{margin:0;display:flex;justify-content:safe center;font-family:inherit;background:none;color:var(--muted);white-space:pre}
+.mermaid[data-done]{white-space:normal}
+.mermaid svg{flex:none;height:auto}
+.code{position:relative;margin:16px 0 24px}
+.code pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 20px;overflow-x:auto;font:14px/1.6 'JetBrains Mono',ui-monospace,monospace}
+.code pre code{background:none;padding:0;font-size:inherit;color:inherit;overflow-wrap:normal}
+.copy{position:absolute;top:8px;right:8px;font:500 13px 'Archivo',sans-serif;color:#e6e8eb;background:#2c3139;border:1px solid #444b55;border-radius:8px;padding:0 12px;min-height:36px;cursor:pointer}
+.copy:hover{background:#3a414c}
+.note{margin:22px 0;padding:16px 20px;background:var(--amber-tint);border:1px solid var(--amber);border-radius:12px}
+.note p{margin:0}
+.note strong{color:var(--amber)}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px;padding:24px max(5vw,16px) 40px;text-align:center}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:8px 10px}.dia{padding:12px}.code pre{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="hero-in">
+    <h1>The PEC Merch database, from scratch</h1>
+    <p class="lede">How the club-merch store stores its data: what a database is, how these 7 tables were designed step by step, why they are normalized the way they are, and what happens inside PostgreSQL when a student buys a hoodie. Everything here explains one file, <code>backend/schema.sql</code>.</p>
+    <figure class="hero-fig" style="margin:0">
+      <pre class="mermaid">erDiagram
+  USERS ||--o{ ORDERS : &quot;places&quot;
+  USERS ||--o{ PAYMENT_ATTEMPTS : &quot;starts&quot;
+  CLUBS ||--o{ PRODUCTS : &quot;sells&quot;
+  PRODUCTS ||--|{ PRODUCT_VARIANTS : &quot;comes in (sizes)&quot;
+  ORDERS ||--|{ ORDER_ITEMS : &quot;contains&quot;
+  PRODUCTS |o--o{ ORDER_ITEMS : &quot;is bought as&quot;
+  CLUBS |o--o{ ORDER_ITEMS : &quot;gets credit for&quot;
+</pre>
+      <figcaption class="cap">The 7 tables and how they connect. Read each line from one box to the mark at the other end: "one club sells zero or more products".</figcaption>
+    </figure>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections"><a href="#1-what-is-a-database"><b>1</b> What is a database?</a><a href="#2-the-words-you-need"><b>2</b> The words you need</a><a href="#3-designing-the-database-step-by-step"><b>3</b> Designing the database, step by step</a><a href="#4-normalization-why-there-are-7-tables-and-not-1"><b>4</b> Normalization: why there are 7 tables and not 1</a><a href="#5-the-er-diagrams"><b>5</b> The ER diagrams</a><a href="#6-every-table-column-by-column"><b>6</b> Every table, column by column</a><a href="#7-the-rules-that-protect-the-data"><b>7</b> The rules that protect the data</a><a href="#8-where-we-break-the-rules-on-purpose"><b>8</b> Where we break the rules on purpose</a><a href="#9-what-happens-in-the-database-when-someone-buys-something"><b>9</b> What happens in the database when someone buys something</a><a href="#10-indexes-making-lookups-fast"><b>10</b> Indexes: making lookups fast</a><a href="#11-try-it-yourself-in-pgadmin"><b>11</b> Try it yourself in pgAdmin</a><a href="#12-questions-people-will-ask-you"><b>12</b> Questions people will ask you</a></nav>
+<main class="doc">
+<h2 id="1-what-is-a-database">1. What is a database?</h2>
+<p>Think of a <strong>spreadsheet</strong>. It has sheets, each sheet has columns with headings, and each line below the headings
+is one record. A database is the same idea, made strict and safe enough to run a real shop:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Spreadsheet</th>
+<th>Database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A file</td>
+<td>A <strong>database</strong> (ours is called <code>pec_merch</code>)</td>
+</tr>
+<tr>
+<td>A sheet</td>
+<td>A <strong>table</strong> (ours has 7: <code>users</code>, <code>clubs</code>, <code>products</code>...)</td>
+</tr>
+<tr>
+<td>A column heading</td>
+<td>A <strong>column</strong> (<code>name</code>, <code>price_paise</code>...)</td>
+</tr>
+<tr>
+<td>A line of data</td>
+<td>A <strong>row</strong> (one product, one order...)</td>
+</tr>
+<tr>
+<td>"Please don't type text in the price column"</td>
+<td>A <strong>data type</strong> and <strong>constraints</strong> that the database <em>enforces</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Why not just use a spreadsheet or a JSON file?</p>
+<ul>
+<li><strong>Many people at once.</strong> Fifty students can buy at the same second. A database makes sure two of them can't
+  both buy the last hoodie. A file can't do that.</li>
+<li><strong>Rules that can't be skipped.</strong> The database itself refuses a negative price or an order for a user who doesn't
+  exist, even if the code has a bug.</li>
+<li><strong>Asking questions.</strong> "How much did each club sell?" is one short question in a database, instead of a
+  hand-written loop.</li>
+<li><strong>Nothing half-done.</strong> If saving an order fails halfway, the database undoes the half that happened.</li>
+</ul>
+<p><strong>The software.</strong> The program that stores the data and answers questions is called a <strong>DBMS</strong> (DataBase
+Management System). We use <strong>PostgreSQL</strong> (often just "Postgres"), a free, widely used DBMS. Because the data is
+stored as tables linked to each other, it is called a <strong>relational</strong> database.</p>
+<p><strong>The language.</strong> You talk to it in <strong>SQL</strong> (Structured Query Language). Four words do most of the work:</p>
+<pre><code class="language-sql">SELECT name, price_paise FROM products WHERE club_id = 2;    -- read rows
+INSERT INTO clubs (name, slug) VALUES ('Quiz Club', 'quiz'); -- add a row
+UPDATE product_variants SET stock = 9 WHERE product_id = 61 AND size = 'M'; -- change rows
+DELETE FROM payment_attempts WHERE expires_at &lt; now();      -- remove rows
+</code></pre>
+<p><strong>Who talks to it.</strong> The browser never touches the database. The chain is:</p>
+<figure class="dia"><pre class="mermaid">flowchart LR
+  B[&quot;Browser&lt;br/&gt;(React website)&quot;] -- &quot;HTTP request&lt;br/&gt;GET /api/products&quot; --&gt; S[&quot;Server&lt;br/&gt;(Node.js + Express)&quot;]
+  S -- &quot;SQL query&quot; --&gt; D[(&quot;PostgreSQL&lt;br/&gt;database: pec_merch&quot;)]
+  D -- &quot;rows&quot; --&gt; S
+  S -- &quot;JSON&quot; --&gt; B
+</pre></figure>
+<p>pgAdmin is just a window into the same database, for humans.</p>
+<hr />
+<h2 id="2-the-words-you-need">2. The words you need</h2>
+<p>Keep this table open while you read. Each word is explained with an example from this project.</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it means</th>
+<th>Example here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Entity</strong></td>
+<td>A kind of "thing" we store facts about. Becomes a table.</td>
+<td>A club, a product, an order</td>
+</tr>
+<tr>
+<td><strong>Attribute</strong></td>
+<td>One fact about an entity. Becomes a column.</td>
+<td>A product's price</td>
+</tr>
+<tr>
+<td><strong>Row / record / tuple</strong></td>
+<td>One entity.</td>
+<td>The "ACM 2027 Batch Hoodie" row</td>
+</tr>
+<tr>
+<td><strong>Data type</strong></td>
+<td>What kind of value a column holds.</td>
+<td><code>INT</code>, <code>VARCHAR(150)</code>, <code>TIMESTAMPTZ</code></td>
+</tr>
+<tr>
+<td><strong>NULL</strong></td>
+<td>"No value / unknown". Different from 0 or an empty text.</td>
+<td><code>order_items.product_id</code> becomes NULL if the product is deleted</td>
+</tr>
+<tr>
+<td><strong>Primary key (PK)</strong></td>
+<td>The column(s) that identify each row. Unique, never NULL.</td>
+<td><code>products.id</code></td>
+</tr>
+<tr>
+<td><strong>Surrogate key</strong></td>
+<td>A made-up number used as the PK.</td>
+<td><code>id SERIAL</code> (1, 2, 3...)</td>
+</tr>
+<tr>
+<td><strong>Natural key</strong></td>
+<td>A real-world value that is unique anyway.</td>
+<td>A user's email</td>
+</tr>
+<tr>
+<td><strong>Composite key</strong></td>
+<td>A key made of two or more columns together.</td>
+<td><code>(product_id, size)</code> in <code>product_variants</code></td>
+</tr>
+<tr>
+<td><strong>Candidate key</strong></td>
+<td>Any column (set) that <em>could</em> be the PK because it is unique.</td>
+<td><code>users.email</code>, <code>clubs.slug</code></td>
+</tr>
+<tr>
+<td><strong>Foreign key (FK)</strong></td>
+<td>A column that points at the PK of another table. This is the "relational" in relational database.</td>
+<td><code>products.club_id</code> → <code>clubs.id</code></td>
+</tr>
+<tr>
+<td><strong>Relationship</strong></td>
+<td>How two entities are connected.</td>
+<td>A club <em>sells</em> products</td>
+</tr>
+<tr>
+<td><strong>Cardinality</strong></td>
+<td>How many of each side: one-to-one, one-to-many, many-to-many.</td>
+<td>One club, many products</td>
+</tr>
+<tr>
+<td><strong>Constraint</strong></td>
+<td>A rule the database enforces on the data.</td>
+<td><code>CHECK (stock &gt;= 0)</code></td>
+</tr>
+<tr>
+<td><strong>Index</strong></td>
+<td>A sorted lookup list that makes finding rows fast, like a book's index.</td>
+<td><code>idx_orders_user_created</code></td>
+</tr>
+<tr>
+<td><strong>Join</strong></td>
+<td>Combining rows of two tables using a key.</td>
+<td>A product joined to its club, to show the club's name</td>
+</tr>
+<tr>
+<td><strong>Transaction</strong></td>
+<td>Several SQL statements that succeed together or fail together.</td>
+<td>Saving an order</td>
+</tr>
+<tr>
+<td><strong>Schema</strong></td>
+<td>The design: which tables, columns, types and rules exist.</td>
+<td>The whole of <code>schema.sql</code></td>
+</tr>
+<tr>
+<td><strong>Normalization</strong></td>
+<td>Splitting data into tables so each fact is stored once.</td>
+<td>Section 4</td>
+</tr>
+<tr>
+<td><strong>ER diagram</strong></td>
+<td>A picture of entities and their relationships.</td>
+<td>Section 5</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3-designing-the-database-step-by-step">3. Designing the database, step by step</h2>
+<p>This is the order you would follow to design any database, shown on this project.</p>
+<h3 id="step-1-write-down-what-the-shop-must-do-in-plain-sentences">Step 1: Write down what the shop must do, in plain sentences</h3>
+<p>From the project's requirements:</p>
+<ol>
+<li>Students <strong>create an account</strong> and <strong>log in</strong>. Some accounts are <strong>admins</strong>.</li>
+<li>The shop sells merchandise from <strong>15+ PEC clubs</strong>. Each <strong>product belongs to one club</strong>.</li>
+<li>A product comes in <strong>sizes</strong> (S, M, L...), and <strong>each size has its own stock</strong>. A tote bag has one size.</li>
+<li>A student <strong>pays with Razorpay</strong> and an <strong>order</strong> is saved, with a <strong>delivery address</strong>.</li>
+<li>One order can contain <strong>several products</strong>, each in a size and a quantity.</li>
+<li>Admins <strong>move an order</strong> from Pending to Shipped to Delivered.</li>
+<li>Admins <strong>see sales per club</strong>.</li>
+<li>We must <strong>never sell more than we have</strong>, never create <strong>two orders for one payment</strong>, and never trust a
+   <strong>price sent by the browser</strong>.</li>
+</ol>
+<h3 id="step-2-underline-the-nouns-they-become-the-entities-tables">Step 2: Underline the nouns. They become the entities (tables)</h3>
+<blockquote class="note">
+<p>Students create an <strong>account</strong>... Each <strong>product</strong> belongs to one <strong>club</strong>... each <strong>size</strong> has its own
+<strong>stock</strong>... an <strong>order</strong> is saved... One order can contain several products, each in a size and a
+<strong>quantity</strong> (an <strong>order line</strong>)... before paying, we remember what we priced (a <strong>payment attempt</strong>).</p>
+</blockquote>
+<p>That gives us the entities:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Table</th>
+<th>One row is...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User (student or admin)</td>
+<td><code>users</code></td>
+<td>one account</td>
+</tr>
+<tr>
+<td>Club</td>
+<td><code>clubs</code></td>
+<td>one club or fest team</td>
+</tr>
+<tr>
+<td>Product</td>
+<td><code>products</code></td>
+<td>one item for sale, e.g. "ACM 2027 Batch Hoodie"</td>
+</tr>
+<tr>
+<td>Product size</td>
+<td><code>product_variants</code></td>
+<td>one size of one product, with its stock, e.g. "that hoodie in M: 12 left"</td>
+</tr>
+<tr>
+<td>Order</td>
+<td><code>orders</code></td>
+<td>one completed purchase</td>
+</tr>
+<tr>
+<td>Order line</td>
+<td><code>order_items</code></td>
+<td>one product-and-size inside an order, e.g. "2 × hoodie in M"</td>
+</tr>
+<tr>
+<td>Payment attempt</td>
+<td><code>payment_attempts</code></td>
+<td>a cart the server priced, waiting for the payment to finish</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some nouns did <strong>not</strong> become tables: "stock" and "quantity" are facts <em>about</em> something (attributes), and
+"delivery address" is a set of facts about an order (columns of <code>orders</code>). A noun becomes its own table when it
+has its own facts and can appear many times.</p>
+<h3 id="step-3-underline-the-verbs-they-become-relationships">Step 3: Underline the verbs. They become relationships</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Sentence</th>
+<th>Relationship</th>
+<th>Cardinality</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A club <strong>sells</strong> products</td>
+<td>clubs → products</td>
+<td>one club, many products</td>
+</tr>
+<tr>
+<td>A product <strong>comes in</strong> sizes</td>
+<td>products → product_variants</td>
+<td>one product, many sizes</td>
+</tr>
+<tr>
+<td>A user <strong>places</strong> orders</td>
+<td>users → orders</td>
+<td>one user, many orders</td>
+</tr>
+<tr>
+<td>An order <strong>contains</strong> lines</td>
+<td>orders → order_items</td>
+<td>one order, many lines</td>
+</tr>
+<tr>
+<td>A line <strong>is for</strong> a product</td>
+<td>products → order_items</td>
+<td>one product, many lines (across all orders)</td>
+</tr>
+<tr>
+<td>A user <strong>starts</strong> payment attempts</td>
+<td>users → payment_attempts</td>
+<td>one user, many attempts</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The three kinds of cardinality</strong></p>
+<ul>
+<li><strong>One-to-one (1:1)</strong>: each A has at most one B. Rare. Example: one person, one passport.</li>
+<li><strong>One-to-many (1:N)</strong>: each A has many Bs, each B has one A. The most common. One club, many products.</li>
+<li><strong>Many-to-many (M:N)</strong>: each A has many Bs <em>and</em> each B has many As. An order has many products, and a product
+  appears in many orders.</li>
+</ul>
+<p><strong>How each kind is stored</strong></p>
+<ul>
+<li><strong>1:N</strong>: put a foreign key on the "many" side. Each product row stores its <code>club_id</code>. (You can't store a list of
+  product ids inside the club row: a column holds one value.)</li>
+<li><strong>M:N</strong>: a relational database cannot link two tables M:N directly. You add a <strong>junction table</strong> in between that
+  holds one row per pair. Our junction table is <code>order_items</code>: one row per (order, product, size). It turns one M:N
+  into two 1:Ns, and it has its own facts too (quantity, price paid).</li>
+</ul>
+<h3 id="step-4-list-the-attributes-of-each-entity">Step 4: List the attributes of each entity</h3>
+<p>Ask "what do we need to know about one of these?":</p>
+<ul>
+<li><strong>User</strong>: name, email, password (stored as a hash, never in plain text), role, when they joined.</li>
+<li><strong>Club</strong>: name, a URL-friendly name (slug), description.</li>
+<li><strong>Product</strong>: name, description, category, price, photos, which club sells it.</li>
+<li><strong>Product size</strong>: which product, which size, how many in stock.</li>
+<li><strong>Order</strong>: who bought it, the Razorpay ids, the total paid, the status, the delivery address, when.</li>
+<li><strong>Order line</strong>: which order, which product, the size, the quantity, the price per item.</li>
+<li><strong>Payment attempt</strong>: the Razorpay order id, who, what was priced, the amount, whether it was used, when it expires.</li>
+</ul>
+<h3 id="step-5-choose-a-primary-key-for-each-table">Step 5: Choose a primary key for each table</h3>
+<p>Every table needs a way to point at exactly one row.</p>
+<ul>
+<li>Most tables use a <strong>surrogate key</strong>: <code>id SERIAL PRIMARY KEY</code>. <code>SERIAL</code> means "Postgres gives each new row the
+  next number". We prefer this to natural keys because real-world values change (a club can be renamed, a student
+  can change their email) and a key should never change, since other tables point at it.</li>
+<li><code>product_variants</code> uses a <strong>composite key</strong> <code>(product_id, size)</code>: a size of a product is identified by the
+  product <em>and</em> the size together. That also makes "hoodie 61 in size M twice" impossible.</li>
+<li><code>payment_attempts</code> uses a <strong>natural key</strong>, <code>razorpay_order_id</code>, because Razorpay already gives every attempt a
+  unique id and we always look attempts up by it.</li>
+</ul>
+<p>Natural keys that are not the PK are still declared <strong>UNIQUE</strong>, so duplicates are impossible:
+<code>users.email</code>, <code>clubs.name</code>, <code>clubs.slug</code>, <code>orders.razorpay_order_id</code>, and <code>(club_id, name)</code> in <code>products</code>
+(two different clubs may both sell a "Tee", but one club can't list two products with the same name).</p>
+<h3 id="step-6-choose-data-types-carefully">Step 6: Choose data types carefully</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Money as whole paise in <code>INT</code></strong> (<code>price_paise = 99900</code> for ₹999)</td>
+<td>Decimal fractions like 0.1 can't be stored exactly in binary floating point, so <code>0.1 + 0.2</code> gives <code>0.30000000000000004</code>. Whole numbers add up exactly. The API converts to rupees only when sending data out.</td>
+</tr>
+<tr>
+<td><code>VARCHAR(n)</code> with a limit</td>
+<td>Stops absurdly long input (a 1 MB "name").</td>
+</tr>
+<tr>
+<td><code>TIMESTAMPTZ</code></td>
+<td>A date and time with its time zone, so "when" is never ambiguous.</td>
+</tr>
+<tr>
+<td><code>JSONB</code> for <code>payment_attempts.items</code></td>
+<td>A temporary snapshot of the cart, always read whole (see section 8).</td>
+</tr>
+<tr>
+<td><code>TEXT[]</code> (a list of text) for <code>products.extra_image_urls</code></td>
+<td>The extra photos of a product, always read whole (see section 8).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-7-add-rules-constraints-so-bad-data-cant-get-in">Step 7: Add rules (constraints) so bad data can't get in</h3>
+<p>Sizes must be one of 7 values, stock can't go negative, a status can only be Pending, Shipped or Delivered, and so
+on. Section 7 lists all of them.</p>
+<h3 id="step-8-normalize-then-decide-where-to-deliberately-not">Step 8: Normalize, then decide where to deliberately not</h3>
+<p>That's the next section.</p>
+<hr />
+<h2 id="4-normalization-why-there-are-7-tables-and-not-1">4. Normalization: why there are 7 tables and not 1</h2>
+<p><strong>Normalization</strong> is a step-by-step way to split data into tables so that <strong>each fact is stored in exactly one
+place</strong>. The steps are called <strong>normal forms</strong>: 1NF, 2NF, 3NF and BCNF. Each one fixes a kind of duplication.</p>
+<h3 id="the-problem-one-big-table">The problem: one big table</h3>
+<p>Imagine a beginner stores every order in one sheet:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>order</th>
+<th>student</th>
+<th>student_email</th>
+<th>club</th>
+<th>club_desc</th>
+<th>product</th>
+<th>price</th>
+<th>sizes_and_stock</th>
+<th>qty</th>
+<th>address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Riya</td>
+<td>riya@x.in</td>
+<td>ACM-CSS</td>
+<td>Computer science society</td>
+<td>ACM 2027 Hoodie</td>
+<td>1099</td>
+<td>S:5, M:12, L:12</td>
+<td>1</td>
+<td>Hostel 3, Chd</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Riya</td>
+<td>riya@x.in</td>
+<td>SAE PEC</td>
+<td>Motorsport team</td>
+<td>SAE Racing Tee</td>
+<td>499</td>
+<td>S:6, M:14</td>
+<td>2</td>
+<td>Hostel 3, Chd</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Kabir</td>
+<td>kabir@x.in</td>
+<td>ACM-CSS</td>
+<td>Computer science society</td>
+<td>ACM 2027 Hoodie</td>
+<td>1099</td>
+<td>S:5, M:11, L:12</td>
+<td>1</td>
+<td>Sector 12</td>
+</tr>
+</tbody>
+</table></div>
+<p>It looks fine until you use it. These problems are called <strong>anomalies</strong>:</p>
+<ul>
+<li><strong>Update anomaly.</strong> ACM-CSS changes its description. You must edit every row that mentions ACM-CSS. Miss one,
+  and the database now disagrees with itself.</li>
+<li><strong>Insert anomaly.</strong> A new club joins but hasn't sold anything yet. There's no order to put it in, so you can't
+  record the club at all.</li>
+<li><strong>Delete anomaly.</strong> Kabir's order is the only one with a certain product. Delete the order, and you've lost the
+  product's price too.</li>
+<li><strong>Unreadable lists.</strong> <code>S:5, M:12, L:12</code> packs three facts in one cell. "How many M are left?" needs text parsing,
+  and nothing stops someone typing <code>M:-3</code>.</li>
+</ul>
+<h3 id="first-normal-form-1nf-one-value-per-cell">First normal form (1NF): one value per cell</h3>
+<blockquote class="note">
+<p><strong>Rule:</strong> every cell holds a single value, and there are no repeating groups of columns.</p>
+</blockquote>
+<p><code>sizes_and_stock</code> breaks it. Fix: give sizes their own table, one row per size:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>size</th>
+<th>stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61</td>
+<td>S</td>
+<td>5</td>
+</tr>
+<tr>
+<td>61</td>
+<td>M</td>
+<td>12</td>
+</tr>
+<tr>
+<td>61</td>
+<td>L</td>
+<td>12</td>
+</tr>
+</tbody>
+</table></div>
+<p>That's our <strong><code>product_variants</code></strong> table. Now "how many M?" is a simple question, and <code>CHECK (stock &gt;= 0)</code> can
+guard every single number.</p>
+<h3 id="second-normal-form-2nf-no-facts-about-part-of-a-key">Second normal form (2NF): no facts about <em>part</em> of a key</h3>
+<blockquote class="note">
+<p><strong>Rule:</strong> in 1NF, and when the key has several columns, every other column must depend on the <strong>whole</strong> key,
+not just part of it.</p>
+</blockquote>
+<p><code>product_variants</code> has a two-column key <code>(product_id, size)</code>. Ask of each other column: "do I need both to know
+this?"</p>
+<ul>
+<li><code>stock</code>: yes. The stock of the hoodie in M needs the product <em>and</em> the size. ✅ Stays.</li>
+<li>If we had put <code>price</code> here: the price depends on the product only, not the size. That is a <strong>partial
+  dependency</strong>, and the price would repeat on every size row (and could disagree). ❌ So price lives in <code>products</code>.</li>
+</ul>
+<p>The same test on the one-big-table's order lines <code>(order, product)</code>: the student's name depends on the order only,
+the club depends on the product only. All of them move out to their own tables.</p>
+<h3 id="third-normal-form-3nf-no-facts-about-a-non-key-column">Third normal form (3NF): no facts about a non-key column</h3>
+<blockquote class="note">
+<p><strong>Rule:</strong> in 2NF, and no column depends on another column that isn't a key. ("Every fact depends on the key, the
+whole key, and nothing but the key.")</p>
+</blockquote>
+<p>In the big table, <code>club_desc</code> depends on <code>club</code>, which depends on <code>product</code>. That chain
+(product → club → club description) is a <strong>transitive dependency</strong>. Fix: put clubs in their own table and keep only
+<code>club_id</code> in <code>products</code>:</p>
+<pre><code>products: id, name, price_paise, club_id ──► clubs: id, name, description
+</code></pre>
+<p>Now a club's description is stored once, in <code>clubs</code>. Change it once and every product page shows the new text.</p>
+<p>Likewise <code>student</code> and <code>student_email</code> depend on who placed the order, so they live once in <code>users</code>, and <code>orders</code>
+only keeps <code>user_id</code>.</p>
+<h3 id="bcnf-boycecodd-normal-form-every-decider-is-a-key">BCNF (Boyce–Codd normal form): every "decider" is a key</h3>
+<blockquote class="note">
+<p><strong>Rule:</strong> for every dependency "A decides B", A must be a key (or contain one).</p>
+</blockquote>
+<p>A stricter version of 3NF. Example: in <code>clubs</code>, the <code>slug</code> is made from the name ("Music Club" → <code>music-club</code>), so
+the name decides the slug. That's allowed because <code>name</code> is itself unique (a candidate key).</p>
+<h3 id="where-we-ended-up">Where we ended up</h3>
+<figure class="dia"><pre class="mermaid">flowchart TD
+  A[&quot;One big table&lt;br/&gt;(orders + students + clubs + products + sizes)&quot;] --&gt;|&quot;1NF: one value per cell&lt;br/&gt;sizes get their own rows&quot;| B[&quot;product_variants split out&quot;]
+  B --&gt;|&quot;2NF: price depends on product, not size&lt;br/&gt;student depends on order, not product&quot;| C[&quot;products, users, orders split out&quot;]
+  C --&gt;|&quot;3NF: club description depends on club,&lt;br/&gt;not on product&quot;| D[&quot;clubs split out&quot;]
+  D --&gt;|&quot;M:N orders ↔ products&lt;br/&gt;needs a junction table&quot;| E[&quot;order_items&quot;]
+  E --&gt; F[&quot;7 tables:&lt;br/&gt;users · clubs · products · product_variants&lt;br/&gt;orders · order_items · payment_attempts&quot;]
+</pre></figure>
+<p><strong>Normal form of each table</strong></p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Key</th>
+<th>1NF</th>
+<th>2NF</th>
+<th>3NF / BCNF</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td><code>id</code> (also <code>email</code>)</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td></td>
+</tr>
+<tr>
+<td><code>clubs</code></td>
+<td><code>id</code> (also <code>name</code>, <code>slug</code>)</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>slug comes from name, but name is a key</td>
+</tr>
+<tr>
+<td><code>products</code></td>
+<td><code>id</code> (also <code>club_id, name</code>)</td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td><code>extra_image_urls</code> is a list, on purpose (section 8)</td>
+</tr>
+<tr>
+<td><code>product_variants</code></td>
+<td><code>(product_id, size)</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>the textbook 2NF example</td>
+</tr>
+<tr>
+<td><code>orders</code></td>
+<td><code>id</code> (also <code>razorpay_order_id</code>)</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅*</td>
+<td>*<code>total_paise</code> could be computed from the lines; kept on purpose (section 8)</td>
+</tr>
+<tr>
+<td><code>order_items</code></td>
+<td><code>id</code></td>
+<td>✅</td>
+<td>✅</td>
+<td>✅*</td>
+<td>*copied name/club/price are history, not duplicates (section 8)</td>
+</tr>
+<tr>
+<td><code>payment_attempts</code></td>
+<td><code>razorpay_order_id</code></td>
+<td>⚠️</td>
+<td>✅</td>
+<td>✅</td>
+<td><code>items</code> is JSON, on purpose (section 8)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5-the-er-diagrams">5. The ER diagrams</h2>
+<p>An <strong>ER (Entity–Relationship) diagram</strong> is a map of the database. Boxes are entities (tables); lines are
+relationships. The marks at the ends of a line say "how many", in <strong>crow's foot notation</strong>:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Mark at the end of a line</th>
+<th>Read it as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>||</code> (two bars)</td>
+<td>exactly one</td>
+</tr>
+<tr>
+<td><code>o|</code> (circle and bar)</td>
+<td>zero or one</td>
+</tr>
+<tr>
+<td><code>|{</code> (bar and crow's foot)</td>
+<td>one or more</td>
+</tr>
+<tr>
+<td><code>o{</code> (circle and crow's foot)</td>
+<td>zero or more</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read a line from one box, across, to the mark at the <em>other</em> end. <code>CLUBS ||--o{ PRODUCTS</code> reads: "one club sells
+<strong>zero or more</strong> products; each product is sold by <strong>exactly one</strong> club."</p>
+<h3 id="diagram-1-the-big-picture-entities-and-relationships-only">Diagram 1: the big picture (entities and relationships only)</h3>
+<p>Start teaching with this one.</p>
+<figure class="dia"><pre class="mermaid">erDiagram
+  USERS ||--o{ ORDERS : &quot;places&quot;
+  USERS ||--o{ PAYMENT_ATTEMPTS : &quot;starts&quot;
+  CLUBS ||--o{ PRODUCTS : &quot;sells&quot;
+  PRODUCTS ||--|{ PRODUCT_VARIANTS : &quot;comes in (sizes)&quot;
+  ORDERS ||--|{ ORDER_ITEMS : &quot;contains&quot;
+  PRODUCTS |o--o{ ORDER_ITEMS : &quot;is bought as&quot;
+  CLUBS |o--o{ ORDER_ITEMS : &quot;gets credit for&quot;
+</pre></figure>
+<p>How to read each line:</p>
+<ul>
+<li>A <strong>user</strong> places zero or more <strong>orders</strong>; each order belongs to exactly one user.</li>
+<li>A user starts zero or more <strong>payment attempts</strong>; each attempt belongs to one user.</li>
+<li>A <strong>club</strong> sells zero or more <strong>products</strong>; each product belongs to exactly one club.</li>
+<li>A <strong>product</strong> comes in one or more <strong>sizes</strong>; each size row belongs to exactly one product.</li>
+<li>An <strong>order</strong> contains one or more <strong>order items</strong>; each item belongs to exactly one order.</li>
+<li>A product is bought as zero or more order items; each order item points at <strong>zero or one</strong> product. Zero, because
+  the product may have been deleted since; the order still has to show what was bought.</li>
+<li>The same for the club, which is what makes "sales per club" possible.</li>
+</ul>
+<p><strong>The many-to-many hidden in there.</strong> Orders and products are M:N: an order has many products, and a product is in
+many orders. <code>ORDER_ITEMS</code> sits in the middle and turns it into two one-to-many lines:</p>
+<figure class="dia"><pre class="mermaid">erDiagram
+  ORDERS ||--|{ ORDER_ITEMS : &quot;has lines&quot;
+  PRODUCTS |o--o{ ORDER_ITEMS : &quot;appears in&quot;
+</pre></figure>
+<h3 id="diagram-2-the-full-logical-diagram-every-column">Diagram 2: the full logical diagram (every column)</h3>
+<p><code>PK</code> = primary key, <code>FK</code> = foreign key, <code>UK</code> = unique.</p>
+<figure class="dia"><pre class="mermaid">erDiagram
+  USERS {
+    int id PK
+    varchar name
+    varchar email UK
+    text password_hash &quot;bcrypt hash, never the password&quot;
+    varchar role &quot;user or admin&quot;
+    timestamptz created_at
+  }
+  CLUBS {
+    int id PK
+    varchar name UK
+    varchar slug UK &quot;music-club&quot;
+    varchar description
+    timestamptz created_at
+  }
+  PRODUCTS {
+    int id PK
+    int club_id FK &quot;UK together with name&quot;
+    varchar name
+    varchar description
+    varchar category &quot;Hoodies, T-Shirts...&quot;
+    int price_paise &quot;99900 = Rs 999&quot;
+    varchar image_url &quot;main photo&quot;
+    text_array extra_image_urls &quot;back, close-up...&quot;
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  PRODUCT_VARIANTS {
+    int product_id PK, FK
+    varchar size PK &quot;One Size, XS...XXL&quot;
+    int stock &quot;never below 0&quot;
+  }
+  ORDERS {
+    int id PK
+    int user_id FK
+    varchar razorpay_order_id UK &quot;one order per payment&quot;
+    varchar payment_id
+    int total_paise
+    varchar status &quot;Pending, Shipped, Delivered&quot;
+    varchar ship_full_name
+    varchar ship_street
+    varchar ship_city
+    varchar ship_postal_code
+    varchar ship_country
+    timestamptz created_at
+  }
+  ORDER_ITEMS {
+    int id PK
+    int order_id FK
+    int product_id FK &quot;NULL if product deleted&quot;
+    int club_id FK &quot;NULL if club deleted&quot;
+    varchar product_name &quot;copied at purchase&quot;
+    varchar club_name &quot;copied at purchase&quot;
+    varchar size
+    int qty &quot;1 to 20&quot;
+    int unit_price_paise &quot;price paid, copied&quot;
+  }
+  PAYMENT_ATTEMPTS {
+    varchar razorpay_order_id PK
+    int user_id FK
+    jsonb items &quot;cart as priced by server&quot;
+    int amount_paise
+    varchar status &quot;pending or completed&quot;
+    timestamptz expires_at &quot;24 hours&quot;
+    timestamptz created_at
+  }
+
+  USERS ||--o{ ORDERS : &quot;places&quot;
+  USERS ||--o{ PAYMENT_ATTEMPTS : &quot;starts&quot;
+  CLUBS ||--o{ PRODUCTS : &quot;sells&quot;
+  PRODUCTS ||--|{ PRODUCT_VARIANTS : &quot;comes in&quot;
+  ORDERS ||--|{ ORDER_ITEMS : &quot;contains&quot;
+  PRODUCTS |o--o{ ORDER_ITEMS : &quot;is bought as&quot;
+  CLUBS |o--o{ ORDER_ITEMS : &quot;gets credit for&quot;
+</pre></figure>
+<p><strong>One link that is <em>not</em> in the diagram.</strong> A finished payment attempt and its order share the same
+<code>razorpay_order_id</code>, so they are linked 1:1 <em>by value</em>. There is deliberately no foreign key between them: attempts
+are temporary and get deleted after 24 hours, while orders must stay forever. A foreign key would either block that
+cleanup or delete orders with it.</p>
+<h3 id="diagram-3-what-happens-when-you-delete-something">Diagram 3: what happens when you delete something</h3>
+<p>Every foreign key says what to do when the row it points at is deleted. We chose a different answer for each, based
+on what makes sense in a shop:</p>
+<figure class="dia"><pre class="mermaid">flowchart LR
+  C[&quot;Delete a club&quot;] --&gt;|&quot;RESTRICT: refused&lt;br/&gt;while it still has products&quot;| P1[&quot;products&quot;]
+  P[&quot;Delete a product&quot;] --&gt;|&quot;CASCADE: its sizes&lt;br/&gt;are deleted too&quot;| V[&quot;product_variants&quot;]
+  P --&gt;|&quot;SET NULL: old order lines keep&lt;br/&gt;their copied name and price&quot;| I[&quot;order_items&quot;]
+  O[&quot;Delete an order&quot;] --&gt;|&quot;CASCADE: its lines&lt;br/&gt;are deleted too&quot;| I
+  U[&quot;Delete a user&quot;] --&gt;|&quot;RESTRICT: refused&lt;br/&gt;while they have orders&quot;| O2[&quot;orders&quot;]
+  U --&gt;|&quot;CASCADE: their unfinished&lt;br/&gt;payment attempts go too&quot;| A[&quot;payment_attempts&quot;]
+</pre></figure>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Meaning</th>
+<th>Used where, and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RESTRICT</code></td>
+<td>Refuse the delete.</td>
+<td>A club with products, a user with orders. Deleting them would silently wipe products or sales history.</td>
+</tr>
+<tr>
+<td><code>CASCADE</code></td>
+<td>Delete the children too.</td>
+<td>A product's sizes, an order's lines, a user's payment attempts. They mean nothing on their own.</td>
+</tr>
+<tr>
+<td><code>SET NULL</code></td>
+<td>Keep the child, blank out the link.</td>
+<td>Order lines when a product or club is deleted. The sale really happened, and the line still has its copied name and price.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6-every-table-column-by-column">6. Every table, column by column</h2>
+<h3 id="users-everyone-who-can-log-in"><code>users</code>: everyone who can log in</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>SERIAL</code></td>
+<td>PK</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>VARCHAR(100)</code></td>
+<td>NOT NULL</td>
+<td>Shown in the navbar and emails</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td><code>VARCHAR(254)</code></td>
+<td>NOT NULL, <strong>UNIQUE</strong></td>
+<td>The login name. 254 is the longest valid email. UNIQUE means one account per email.</td>
+</tr>
+<tr>
+<td><code>password_hash</code></td>
+<td><code>TEXT</code></td>
+<td>NOT NULL</td>
+<td>A <strong>bcrypt hash</strong> of the password, never the password. If the database leaks, the passwords don't.</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td><code>CHECK (role IN ('user','admin'))</code>, default <code>'user'</code></td>
+<td>Admin pages check this. New accounts can never start as admin.</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>default <code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="clubs-who-sells"><code>clubs</code>: who sells</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>SERIAL</code></td>
+<td>PK</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>NOT NULL, UNIQUE</td>
+<td>"ACM-CSS"</td>
+</tr>
+<tr>
+<td><code>slug</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>NOT NULL, UNIQUE</td>
+<td>"acm-css", a URL-safe version of the name</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>VARCHAR(500)</code></td>
+<td>default <code>''</code></td>
+<td>Shown on the Clubs page</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>default <code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="products-what-is-for-sale"><code>products</code>: what is for sale</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>SERIAL</code></td>
+<td>PK</td>
+<td></td>
+</tr>
+<tr>
+<td><code>club_id</code></td>
+<td><code>INT</code></td>
+<td>FK → <code>clubs.id</code>, <code>ON DELETE RESTRICT</code></td>
+<td>The club that sells it</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><code>VARCHAR(150)</code></td>
+<td>NOT NULL; <code>UNIQUE (club_id, name)</code></td>
+<td>No club lists the same name twice</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>VARCHAR(3000)</code></td>
+<td>NOT NULL</td>
+<td></td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td><code>VARCHAR(100)</code></td>
+<td>NOT NULL</td>
+<td>Hoodies, T-Shirts... Free text, so admins can add new ones</td>
+</tr>
+<tr>
+<td><code>price_paise</code></td>
+<td><code>INT</code></td>
+<td><code>CHECK (price_paise BETWEEN 0 AND 100000000)</code>, i.e. up to ₹10 lakh</td>
+<td>Whole paise, see step 6</td>
+</tr>
+<tr>
+<td><code>image_url</code></td>
+<td><code>VARCHAR(2048)</code></td>
+<td>NOT NULL</td>
+<td>Main photo, used in the grid and the cart</td>
+</tr>
+<tr>
+<td><code>extra_image_urls</code></td>
+<td><code>TEXT[]</code></td>
+<td>default empty list</td>
+<td>Other photos for the gallery</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td></td>
+<td>Newest-first sorting</td>
+</tr>
+</tbody>
+</table></div>
+<p>Price lives here, not per size, because in this shop every size costs the same (2NF, section 4).</p>
+<h3 id="product_variants-sizes-and-their-stock"><code>product_variants</code>: sizes and their stock</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_id</code></td>
+<td><code>INT</code></td>
+<td>PK part 1, FK → <code>products.id</code>, <code>ON DELETE CASCADE</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td>PK part 2, <code>CHECK (size IN ('One Size','XS','S','M','L','XL','XXL'))</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td><code>INT</code></td>
+<td><code>CHECK (stock BETWEEN 0 AND 100000)</code></td>
+<td><strong>The overselling guard.</strong> The database itself refuses a negative stock.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example rows for one hoodie:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>product_id</th>
+<th>size</th>
+<th>stock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>61</td>
+<td>S</td>
+<td>5</td>
+</tr>
+<tr>
+<td>61</td>
+<td>M</td>
+<td>12</td>
+</tr>
+<tr>
+<td>61</td>
+<td>L</td>
+<td>12</td>
+</tr>
+<tr>
+<td>61</td>
+<td>XL</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="orders-one-row-per-completed-purchase"><code>orders</code>: one row per completed purchase</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>SERIAL</code></td>
+<td>PK</td>
+<td>The order number students see</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td><code>INT</code></td>
+<td>FK → <code>users.id</code>, <code>ON DELETE RESTRICT</code></td>
+<td>Who bought it</td>
+</tr>
+<tr>
+<td><code>razorpay_order_id</code></td>
+<td><code>VARCHAR(64)</code></td>
+<td>NOT NULL, <strong>UNIQUE</strong></td>
+<td><strong>The duplicate-order guard.</strong> One payment can create only one order.</td>
+</tr>
+<tr>
+<td><code>payment_id</code></td>
+<td><code>VARCHAR(64)</code></td>
+<td>NOT NULL</td>
+<td>Razorpay's id for the payment, for support and refunds</td>
+</tr>
+<tr>
+<td><code>total_paise</code></td>
+<td><code>INT</code></td>
+<td><code>CHECK (&gt; 0)</code></td>
+<td>What was charged</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td><code>CHECK (status IN ('Pending','Shipped','Delivered'))</code></td>
+<td>The server only allows forward moves</td>
+</tr>
+<tr>
+<td><code>ship_full_name</code> ... <code>ship_country</code></td>
+<td><code>VARCHAR(150)</code></td>
+<td>NOT NULL</td>
+<td>The address <strong>for this order</strong> (section 8)</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>default <code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="order_items-the-lines-of-an-order-the-junction-table"><code>order_items</code>: the lines of an order (the junction table)</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>SERIAL</code></td>
+<td>PK</td>
+<td></td>
+</tr>
+<tr>
+<td><code>order_id</code></td>
+<td><code>INT</code></td>
+<td>FK → <code>orders.id</code>, <code>ON DELETE CASCADE</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>product_id</code></td>
+<td><code>INT</code></td>
+<td>FK → <code>products.id</code>, <code>ON DELETE SET NULL</code>, <strong>can be NULL</strong></td>
+<td>Link to the product while it exists</td>
+</tr>
+<tr>
+<td><code>club_id</code></td>
+<td><code>INT</code></td>
+<td>FK → <code>clubs.id</code>, <code>ON DELETE SET NULL</code></td>
+<td>For sales per club</td>
+</tr>
+<tr>
+<td><code>product_name</code>, <code>club_name</code></td>
+<td><code>VARCHAR</code></td>
+<td>NOT NULL</td>
+<td>Copied at purchase (section 8)</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td>NOT NULL</td>
+<td></td>
+</tr>
+<tr>
+<td><code>qty</code></td>
+<td><code>INT</code></td>
+<td><code>CHECK (qty BETWEEN 1 AND 20)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>unit_price_paise</code></td>
+<td><code>INT</code></td>
+<td><code>CHECK (&gt;= 0)</code></td>
+<td>The price <strong>paid</strong>, copied at purchase</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="payment_attempts-carts-waiting-for-payment"><code>payment_attempts</code>: carts waiting for payment</h3>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>razorpay_order_id</code></td>
+<td><code>VARCHAR(64)</code></td>
+<td>PK</td>
+<td>Razorpay's id for this payment request</td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td><code>INT</code></td>
+<td>FK → <code>users.id</code>, <code>ON DELETE CASCADE</code></td>
+<td>Only this user can finish it</td>
+</tr>
+<tr>
+<td><code>items</code></td>
+<td><code>JSONB</code></td>
+<td>NOT NULL</td>
+<td>The cart as <strong>the server</strong> priced it</td>
+</tr>
+<tr>
+<td><code>amount_paise</code></td>
+<td><code>INT</code></td>
+<td><code>CHECK (&gt; 0)</code></td>
+<td>The total the server worked out. Razorpay's charge must equal this.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>VARCHAR(10)</code></td>
+<td><code>'pending'</code> or <code>'completed'</code></td>
+<td>A completed attempt can't be used again</td>
+</tr>
+<tr>
+<td><code>expires_at</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>NOT NULL</td>
+<td>24 hours. Expired rows are deleted every hour by the server.</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td>default <code>now()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>This table is how the server <strong>blocks price tampering</strong>: the price comes from the database at the moment payment
+starts, and the order is later built from this saved copy, never from anything the browser sends.</p>
+<hr />
+<h2 id="7-the-rules-that-protect-the-data">7. The rules that protect the data</h2>
+<p>Rules in the database are the last line of defence. Even if the server code has a bug, these can't be broken.</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it does</th>
+<th>Examples here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOT NULL</code></td>
+<td>The value must be given</td>
+<td>Every name, price, address field</td>
+</tr>
+<tr>
+<td><code>UNIQUE</code></td>
+<td>No two rows may share it</td>
+<td><code>users.email</code>, <code>orders.razorpay_order_id</code>, <code>(club_id, name)</code></td>
+</tr>
+<tr>
+<td><code>PRIMARY KEY</code></td>
+<td>UNIQUE + NOT NULL, identifies the row</td>
+<td><code>id</code>, <code>(product_id, size)</code></td>
+</tr>
+<tr>
+<td><code>FOREIGN KEY</code></td>
+<td>Must point at a row that exists</td>
+<td><code>products.club_id</code>, <code>order_items.order_id</code></td>
+</tr>
+<tr>
+<td><code>CHECK</code></td>
+<td>Any yes/no condition</td>
+<td><code>stock &gt;= 0</code>, <code>qty BETWEEN 1 AND 20</code>, <code>status IN (...)</code>, <code>role IN (...)</code></td>
+</tr>
+<tr>
+<td><code>DEFAULT</code></td>
+<td>Value used when none is given</td>
+<td><code>role = 'user'</code>, <code>created_at = now()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>When a rule is broken, Postgres refuses the statement with an error code. The server turns the useful ones into
+friendly messages (<code>backend/utils/helpers.js</code>):</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Message the app shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>23505</code></td>
+<td>UNIQUE broken</td>
+<td>"An account with this email already exists."</td>
+</tr>
+<tr>
+<td><code>23503</code></td>
+<td>Foreign key broken: pointing at a row that doesn't exist, <strong>or</strong> deleting a row that others still point at (RESTRICT)</td>
+<td>"That club does not exist." / "Delete or move this club's products first."</td>
+</tr>
+<tr>
+<td><code>23514</code></td>
+<td>CHECK broken</td>
+<td>(the server checks input first, so users rarely reach this)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why <code>CHECK</code> instead of lookup tables?</strong> Sizes, roles and statuses could each have their own table
+(<code>sizes</code>, <code>roles</code>, <code>statuses</code>). For short lists that almost never change, a <code>CHECK (... IN (...))</code> gives the same
+protection with fewer tables. Clubs and categories change often, so clubs got a real table, and category is free
+text.</p>
+<hr />
+<h2 id="8-where-we-break-the-rules-on-purpose">8. Where we break the rules on purpose</h2>
+<p>Normalization is a strong default, not a law. Real designs bend it when there's a clear reason. <strong>Being able to
+explain these is what shows you understand normalization</strong>, not just that you memorised it.</p>
+<h3 id="1-order-lines-copy-the-products-name-club-and-price">1. Order lines copy the product's name, club and price</h3>
+<p><code>order_items</code> stores <code>product_name</code>, <code>club_name</code> and <code>unit_price_paise</code>, which also exist in <code>products</code> and
+<code>clubs</code>. Isn't that the duplication 3NF removes?</p>
+<p>No, because they are <strong>different facts</strong>:</p>
+<ul>
+<li><code>products.price_paise</code> = "what this hoodie costs <strong>now</strong>"</li>
+<li><code>order_items.unit_price_paise</code> = "what Riya <strong>paid</strong> on 12 Dec"</li>
+</ul>
+<p>If the club raises the price next month, Riya's receipt must still say ₹1,099. If the product is deleted, her
+order must still say what she bought. A copy taken at the moment of purchase is called a <strong>snapshot</strong>, and it's
+standard in every shop, invoice and bank. (<code>club_id</code> and <code>product_id</code> are kept too, as links while they exist.)</p>
+<h3 id="2-the-delivery-address-lives-on-the-order-not-on-the-user">2. The delivery address lives on the order, not on the user</h3>
+<p>A student may ship one order to the hostel and the next one home. Each order's address is a fact about <strong>that
+order</strong>. The same idea as the snapshot.</p>
+<h3 id="3-orderstotal_paise-could-be-computed-from-the-lines">3. <code>orders.total_paise</code> could be computed from the lines</h3>
+<p>Adding up <code>qty × unit_price_paise</code> of an order's lines gives the total, so storing it is technically redundant.
+We keep it because it is <strong>the amount Razorpay actually charged</strong>, checked at payment time. It's a record of
+money, not a convenience.</p>
+<h3 id="4-payment_attemptsitems-is-json">4. <code>payment_attempts.items</code> is JSON</h3>
+<p>A list of cart lines inside one cell breaks 1NF. It's acceptable here because the data is a <strong>temporary snapshot</strong>
+(deleted after 24 hours), always written and read <strong>as a whole</strong>, and never searched or joined. Once the payment is
+confirmed, it's turned into proper <code>order_items</code> rows. A separate <code>payment_attempt_items</code> table would add joins and
+code for no benefit.</p>
+<h3 id="5-productsextra_image_urls-is-a-list">5. <code>products.extra_image_urls</code> is a list</h3>
+<p>Same reasoning: photos are only ever read as "all photos of this product", never searched one by one. If we later
+needed per-photo data (alt text, order, who uploaded it), the textbook fix is a <code>product_images</code> table with one
+row per photo.</p>
+<blockquote class="note">
+<p><strong>Rule of thumb to teach:</strong> normalize by default. Break a rule only when you can name the reason, and when the
+copied data is either <em>history</em> (snapshots) or <em>never queried piece by piece</em>.</p>
+</blockquote>
+<hr />
+<h2 id="9-what-happens-in-the-database-when-someone-buys-something">9. What happens in the database when someone buys something</h2>
+<p>This is where the design pays off: preventing overselling, duplicate orders and price tampering is mostly the
+database's job.</p>
+<figure class="dia"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor S as Student (browser)
+  participant API as Server
+  participant DB as PostgreSQL
+  participant RZ as Razorpay
+
+  S-&gt;&gt;API: Pay for cart [{productId 61, size M, qty 1}]
+  API-&gt;&gt;DB: SELECT price_paise, stock FROM products JOIN product_variants ...
+  DB--&gt;&gt;API: price 109900 paise, stock 12
+  API-&gt;&gt;RZ: Create order for 109900 paise
+  RZ--&gt;&gt;API: razorpay_order_id = order_ABC
+  API-&gt;&gt;DB: INSERT INTO payment_attempts (order_ABC, user, items, 109900, expires in 24h)
+  API--&gt;&gt;S: Open the Razorpay window
+  S-&gt;&gt;RZ: Pays
+  S-&gt;&gt;API: Here is order_ABC, the payment id and the signature
+  API-&gt;&gt;DB: SELECT * FROM payment_attempts WHERE id = order_ABC AND user = me AND status = &#x27;pending&#x27;
+  API-&gt;&gt;RZ: Is this payment real, captured, and 109900 INR?
+  Note over API,DB: BEGIN transaction: all of this, or none of it
+  API-&gt;&gt;DB: UPDATE product_variants SET stock = stock - 1 WHERE ... AND stock &gt;= 1
+  API-&gt;&gt;DB: INSERT INTO orders (... razorpay_order_id = order_ABC ...)
+  API-&gt;&gt;DB: INSERT INTO order_items (...)
+  API-&gt;&gt;DB: UPDATE payment_attempts SET status = &#x27;completed&#x27;
+  Note over API,DB: COMMIT
+  API--&gt;&gt;S: Order #42 placed
+</pre></figure>
+<h3 id="transactions-and-acid">Transactions and ACID</h3>
+<p>Steps 13–16 run inside one <strong>transaction</strong>: <code>BEGIN</code> ... <code>COMMIT</code>. If anything fails in between (say, the hoodie
+sold out), the server sends <code>ROLLBACK</code> and <strong>every</strong> change in the transaction is undone. The stock goes back, and
+no half-saved order is left behind.</p>
+<p>Transactions give four guarantees, remembered as <strong>ACID</strong>:</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Means</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A</strong>tomicity</td>
+<td>All or nothing</td>
+<td>Stock, order, lines and attempt are saved together, or not at all</td>
+</tr>
+<tr>
+<td><strong>C</strong>onsistency</td>
+<td>Rules hold before and after</td>
+<td><code>CHECK (stock &gt;= 0)</code> still holds after every order</td>
+</tr>
+<tr>
+<td><strong>I</strong>solation</td>
+<td>Simultaneous transactions don't trip over each other</td>
+<td>Two buyers of the last hoodie (below)</td>
+</tr>
+<tr>
+<td><strong>D</strong>urability</td>
+<td>Once committed, it survives a crash</td>
+<td>A placed order is never lost</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="how-overselling-is-prevented">How overselling is prevented</h3>
+<pre><code class="language-sql">UPDATE product_variants
+SET stock = stock - 1
+WHERE product_id = 61 AND size = 'M' AND stock &gt;= 1;
+</code></pre>
+<p>Checking and subtracting happen in <strong>one</strong> statement. When two students buy the last one at the same moment,
+Postgres <strong>locks the row</strong> for the first update. The second waits, then sees <code>stock = 0</code>, so its <code>WHERE</code> matches
+nothing and it changes <strong>0 rows</strong>. The server sees "0 rows changed", rolls back, and tells that student it sold out.</p>
+<p>The wrong way, which has a race condition:</p>
+<pre><code>1. SELECT stock  → both students read 1
+2. if stock &gt;= 1 → both pass
+3. UPDATE stock = stock - 1 → stock is now -1: sold twice
+</code></pre>
+<p>And if the code ever got that wrong, <code>CHECK (stock &gt;= 0)</code> would still refuse the second update.</p>
+<p><strong>Deadlocks.</strong> When a cart has several lines, the server updates them sorted by <code>(product_id, size)</code>. If two carts
+locked the same rows in opposite orders, each could wait for the other forever (a <strong>deadlock</strong>). Sorting means
+everyone locks in the same order, so it can't happen.</p>
+<h3 id="how-duplicate-orders-are-prevented">How duplicate orders are prevented</h3>
+<p><code>UNIQUE (razorpay_order_id)</code> on <code>orders</code>. If the browser sends "payment done" twice, say from a double click or a
+retry on a slow network, the second <code>INSERT</code> breaks the rule. Postgres refuses it (<code>23505</code>), and the server returns
+the order that already exists. There's exactly one order per payment, no matter how many requests arrive.</p>
+<h3 id="how-price-tampering-is-prevented">How price tampering is prevented</h3>
+<p>The browser only sends <em>which</em> products, sizes and quantities. Prices come from <code>products</code> at step 2, are frozen in
+<code>payment_attempts</code>, and Razorpay must confirm it charged exactly <code>amount_paise</code>. Editing the price in the browser
+changes nothing.</p>
+<h3 id="sales-per-club-the-admin-dashboard">Sales per club (the admin dashboard)</h3>
+<p>Because each order line remembers its club, one query answers it:</p>
+<pre><code class="language-sql">SELECT club_name,
+       SUM(qty)                    AS units_sold,
+       SUM(qty * unit_price_paise) AS revenue_paise
+FROM order_items
+GROUP BY club_name
+ORDER BY revenue_paise DESC;
+</code></pre>
+<p><code>GROUP BY</code> puts the lines into one bucket per club, and <code>SUM</code> adds each bucket up.</p>
+<hr />
+<h2 id="10-indexes-making-lookups-fast">10. Indexes: making lookups fast</h2>
+<p>Without an index, finding "Riya's orders" means reading <strong>every</strong> order (a full table scan). An index is a sorted
+list of one column's values pointing at their rows, like the index at the back of a book.</p>
+<div class="scroll tbl"><table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Speeds up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every PRIMARY KEY and UNIQUE rule</td>
+<td>Postgres builds these automatically. Looking up by <code>id</code>, <code>email</code>, <code>razorpay_order_id</code>...</td>
+</tr>
+<tr>
+<td><code>idx_orders_user_created (user_id, created_at DESC)</code></td>
+<td>"My orders, newest first": find the user, already sorted by date</td>
+</tr>
+<tr>
+<td><code>idx_products_club_created (club_id, created_at DESC)</code></td>
+<td>The shop filtered by club, newest first</td>
+</tr>
+<tr>
+<td><code>idx_products_created (created_at DESC)</code></td>
+<td>The shop with no filter, newest first</td>
+</tr>
+<tr>
+<td><code>idx_order_items_order (order_id)</code></td>
+<td>Loading the lines of an order</td>
+</tr>
+<tr>
+<td><code>idx_order_items_club (club_id)</code></td>
+<td>Sales per club</td>
+</tr>
+<tr>
+<td><code>idx_payment_attempts_expires (expires_at)</code></td>
+<td>The hourly cleanup of expired attempts</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why put two columns in one index?</strong> In <code>(user_id, created_at DESC)</code>, the order matters: first the column you
+filter by with <code>=</code>, then the column you sort by. Postgres jumps to the user's part of the list, and the rows are
+already in date order, so no sorting is needed.</p>
+<p><strong>Why not index everything?</strong> Every index has to be updated on every insert or update, and it takes disk space.
+You index the questions the app actually asks.</p>
+<hr />
+<h2 id="11-try-it-yourself-in-pgadmin">11. Try it yourself in pgAdmin</h2>
+<p>Open pgAdmin, connect to <strong>PEC Merch</strong>, right-click <strong>pec_merch → Query Tool</strong>, paste a
+query, and press <strong>F5</strong>.</p>
+<p><strong>See a table</strong></p>
+<pre><code class="language-sql">SELECT * FROM clubs ORDER BY name;
+</code></pre>
+<p><strong>Join: each product with its club</strong> (a JOIN matches <code>products.club_id</code> to <code>clubs.id</code>)</p>
+<pre><code class="language-sql">SELECT p.name AS product, c.name AS club, p.price_paise / 100 AS price_rupees
+FROM products p
+JOIN clubs c ON c.id = p.club_id
+ORDER BY c.name;
+</code></pre>
+<p><strong>Each product's sizes and stock</strong> (one product row joins to several size rows)</p>
+<pre><code class="language-sql">SELECT p.name, v.size, v.stock
+FROM products p
+JOIN product_variants v ON v.product_id = p.id
+ORDER BY p.name, v.size;
+</code></pre>
+<p><strong>Total stock per product</strong> (<code>GROUP BY</code> + <code>SUM</code>)</p>
+<pre><code class="language-sql">SELECT p.name, SUM(v.stock) AS total_left
+FROM products p
+JOIN product_variants v ON v.product_id = p.id
+GROUP BY p.name
+ORDER BY total_left;
+</code></pre>
+<p><strong>Clubs with no products yet</strong> (<code>LEFT JOIN</code> keeps clubs even when nothing matches; then keep the empty ones)</p>
+<pre><code class="language-sql">SELECT c.name
+FROM clubs c
+LEFT JOIN products p ON p.club_id = c.id
+WHERE p.id IS NULL;
+</code></pre>
+<p><strong>Watch a rule protect the data.</strong> Each of these is refused by the database:</p>
+<pre><code class="language-sql">UPDATE product_variants SET stock = -1 WHERE size = 'M';               -- CHECK: stock can't be negative
+INSERT INTO product_variants (product_id, size, stock) VALUES (1, 'XXXL', 5); -- CHECK: not a valid size
+INSERT INTO products (club_id, name, description, category, price_paise, image_url)
+VALUES (99999, 'Ghost', 'x', 'x', 100, 'x');                             -- FOREIGN KEY: club 99999 doesn't exist
+DELETE FROM clubs WHERE slug = 'acm-css';                               -- RESTRICT: ACM-CSS still has products
+</code></pre>
+<p><strong>Watch a transaction undo itself</strong></p>
+<pre><code class="language-sql">BEGIN;
+UPDATE product_variants SET stock = 0 WHERE size = 'M';
+SELECT product_id, stock FROM product_variants WHERE size = 'M';  -- all 0, but only inside this transaction
+ROLLBACK;
+SELECT product_id, stock FROM product_variants WHERE size = 'M';  -- back to the real numbers
+</code></pre>
+<hr />
+<h2 id="12-questions-people-will-ask-you">12. Questions people will ask you</h2>
+<p><strong>Why PostgreSQL and not MongoDB?</strong>
+The data is naturally relational (clubs → products → sizes, orders → lines), and the hardest requirements are about
+correctness under concurrent use: no overselling, no duplicate orders, all-or-nothing order saving. Foreign keys,
+<code>CHECK</code>, <code>UNIQUE</code> and transactions give that directly.</p>
+<p><strong>What is normalization, in one sentence?</strong>
+Splitting data into tables so each fact is stored in exactly one place, which prevents update, insert and delete
+anomalies.</p>
+<p><strong>What normal form is this database in?</strong>
+3NF (and BCNF) for the core data. Two columns break 1NF on purpose (<code>payment_attempts.items</code>,
+<code>products.extra_image_urls</code>), and order lines keep snapshots of name and price, which are historical facts rather
+than duplicates.</p>
+<p><strong>Isn't copying the price into <code>order_items</code> denormalization?</strong>
+It looks like it, but it's a different fact: the price <em>paid</em>, not the <em>current</em> price. Without it, changing a
+price would rewrite every past receipt.</p>
+<p><strong>Why is <code>product_variants</code> a separate table?</strong>
+Stock depends on the product <em>and</em> the size. Separate rows let the database guard each stock number with
+<code>CHECK (stock &gt;= 0)</code> and update it atomically. Price stays in <code>products</code> because it depends on the product only (2NF).</p>
+<p><strong>Which table resolves the many-to-many?</strong>
+<code>order_items</code>, between <code>orders</code> and <code>products</code>.</p>
+<p><strong>How do you stop two people buying the last item?</strong>
+A single conditional <code>UPDATE ... SET stock = stock - qty WHERE ... AND stock &gt;= qty</code> inside a transaction. The row
+lock makes the second buyer see the new stock, update 0 rows, and roll back. <code>CHECK (stock &gt;= 0)</code> is the backstop.</p>
+<p><strong>How do you stop duplicate orders?</strong>
+<code>UNIQUE (razorpay_order_id)</code> on <code>orders</code>. The second insert for the same payment is refused.</p>
+<p><strong>Why store money in paise as an integer?</strong>
+Floating-point numbers can't represent most decimal fractions exactly, so sums drift. Integers are exact.</p>
+<p><strong>Why surrogate keys (<code>id SERIAL</code>) instead of email or club name?</strong>
+Keys must never change, because other tables point at them. Emails and names can change. The natural values are
+still protected with <code>UNIQUE</code>.</p>
+<p><strong>Why <code>ON DELETE SET NULL</code> on <code>order_items.product_id</code>?</strong>
+Deleting a product must not erase sales history. The line keeps its copied name and price, and only loses the link.</p>
+<p><strong>What would you add next?</strong>
+A <code>product_images</code> table if photos need their own data. A <code>price_paise</code> on <code>product_variants</code> if sizes ever cost
+different amounts. An <code>addresses</code> table if students want saved addresses. A <code>refunds</code> table for returns.</p>
+</main>
+<footer>Written for the PEC Merch project. Checked against the live database and <code>backend/schema.sql</code> on 11 December 2026.</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+{
+  const boxes = [...document.querySelectorAll('pre.mermaid')];
+  boxes.forEach(b => { b.dataset.src = b.textContent; });
+
+  for (const pre of document.querySelectorAll('.doc pre:not(.mermaid)')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'code';
+    pre.replaceWith(wrap);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.innerText); btn.textContent = 'Copied'; }
+      catch (e) { btn.textContent = 'Select and copy'; }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+    });
+    wrap.appendChild(btn);
+  }
+
+  const isDark = () => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  const palette = dark => dark ? {
+    darkMode: true, background: '#1a1d23', primaryColor: '#1f2a4d', primaryBorderColor: '#8ea2ec',
+    primaryTextColor: '#e6e8eb', secondaryColor: '#2e2612', tertiaryColor: '#1a1d23', lineColor: '#a2a9b3',
+    textColor: '#e6e8eb', attributeBackgroundColorOdd: '#181b21', attributeBackgroundColorEven: '#20242c',
+    noteBkgColor: '#2e2612', noteBorderColor: '#d9a441', noteTextColor: '#e6e8eb',
+    actorBkg: '#1f2a4d', actorBorder: '#8ea2ec', actorTextColor: '#e6e8eb', signalColor: '#e6e8eb', signalTextColor: '#e6e8eb'
+  } : {
+    darkMode: false, background: '#ffffff', primaryColor: '#e4e9f7', primaryBorderColor: '#2d47a6',
+    primaryTextColor: '#17191d', secondaryColor: '#f8efc9', tertiaryColor: '#ffffff', lineColor: '#5a6069',
+    textColor: '#17191d', attributeBackgroundColorOdd: '#ffffff', attributeBackgroundColorEven: '#f4f5f2',
+    noteBkgColor: '#f8efc9', noteBorderColor: '#9a6a0d', noteTextColor: '#17191d',
+    actorBkg: '#e4e9f7', actorBorder: '#2d47a6', actorTextColor: '#17191d', signalColor: '#17191d', signalTextColor: '#17191d'
+  };
+
+  let drawnDark = null;
+  const draw = async () => {
+    const dark = isDark();
+    if (dark === drawnDark || !window.mermaid) return;
+    drawnDark = dark;
+    await document.fonts.ready;
+    mermaid.initialize({ startOnLoad: false, theme: 'base', fontFamily: 'Archivo, sans-serif',
+      themeVariables: Object.assign({ fontFamily: 'Archivo, sans-serif', fontSize: '15px' }, palette(dark)),
+      er: { useMaxWidth: false }, flowchart: { useMaxWidth: false }, sequence: { useMaxWidth: false } });
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      try {
+        const { svg } = await mermaid.render('dia' + i + (dark ? 'd' : 'l'), b.dataset.src);
+        b.innerHTML = svg;
+        b.dataset.done = '1';
+      } catch (e) {
+        b.textContent = b.dataset.src;
+      }
+    }
+  };
+  draw();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  const themeWatch = new MutationObserver(draw);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const links = [...document.querySelectorAll('.toc a')];
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const spy = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      links.forEach(a => a.classList.remove('on'));
+      const a = byId.get(en.target.id);
+      if (a) { a.classList.add('on'); a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.clientWidth / 3; }
+    }
+  }, { rootMargin: '-80px 0px -70% 0px' });
+  document.querySelectorAll('.doc h2[id]').forEach(h => spy.observe(h));
+}
+</script>
+</body>
+</html>

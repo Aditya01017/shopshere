@@ -1,78 +1,77 @@
-import { useEffect, useState, useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
+import AdminNav from '../components/AdminNav';
+import { formatPrice } from '../utils/format';
+import { api } from '../api';
+import '../styles/admin.css';
 
-const AdminProducts = () => {
+function AdminProducts() {
   const { user } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      const res = await fetch('/api/products');
-      const data = await res.json();
-      setProducts(Array.isArray(data) ? data : []);
-    };
-    fetchProducts();
+    api('/products').then(setProducts).catch((err) => setError(err.message));
   }, []);
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Are you strictly sure you want to delete this?')) {
-      const res = await fetch(`/api/products/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      if (res.ok) {
-        setProducts(products.filter(p => p._id !== id));
-      }
+  async function handleDelete(product) {
+    if (!window.confirm(`Delete ${product.name}? This cannot be undone.`)) {
+      return;
     }
-  };
+    setError('');
+    try {
+      await api(`/products/${product.id}`, { method: 'DELETE', token: user.token });
+      // Remove it from the table without loading the whole list again.
+      setProducts(products.filter((p) => p.id !== product.id));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   return (
-    <div style={containerStyle}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2 style={{ color: '#f97316' }}>Manage Products</h2>
-        <Link to="/admin/add-product" className="btn">+ Add Product</Link>
+    <>
+      <div className="admin-header">
+        <h1 className="page-title">Products</h1>
       </div>
-
-      <div style={{ overflowX: 'auto' }}>
-        <table style={tableStyle}>
+      <AdminNav />
+      {error && <p role="alert" className="notice notice-error">{error}</p>}
+      <div className="table-wrap">
+        <table className="data-table">
           <thead>
-            <tr style={rowStyle}>
-              <th style={thStyle}>ID</th>
-              <th style={thStyle}>NAME</th>
-              <th style={thStyle}>PRICE</th>
-              <th style={thStyle}>CATEGORY</th>
-              <th style={thStyle}>STOCK</th>
-              <th style={thStyle}>ACTIONS</th>
+            <tr>
+              <th>Product</th>
+              <th>Club</th>
+              <th className="num">Price</th>
+              <th>Stock by size</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {products.map(product => (
-              <tr key={product._id} style={rowStyle}>
-                <td style={tdStyle}>{product._id.substring(0, 8)}...</td>
-                <td style={tdStyle}>{product.name}</td>
-                <td style={tdStyle}>₹{product.price.toFixed(2)}</td>
-                <td style={tdStyle}>{product.category}</td>
-                <td style={tdStyle}>{product.stock}</td>
-                <td style={tdStyle}>
-                  <Link to={`/admin/edit-product/${product._id}`} style={editBtn}>Edit</Link>
-                  <button onClick={() => handleDelete(product._id)} style={deleteBtn}>Delete</button>
+            {products.map((product) => (
+              <tr key={product.id}>
+                <td>
+                  <span className="table-product">
+                    <img src={product.imageUrl} alt="" />
+                    <span>{product.name}<br /><small className="muted">#{product.id}, {product.category}</small></span>
+                  </span>
+                </td>
+                <td>{product.clubName}</td>
+                <td className="num">{formatPrice(product.price)}</td>
+                <td>{product.sizes.map((s) => `${s.size}: ${s.stock}`).join(', ')}</td>
+                <td>
+                  <span className="actions">
+                    <Link to={`/admin/edit-product/${product.id}`} className="btn btn-secondary btn-small">Edit</Link>
+                    <button type="button" onClick={() => handleDelete(product)} className="btn btn-danger btn-small">Delete</button>
+                  </span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </>
   );
-};
-
-const containerStyle = { maxWidth: '1200px', margin: '40px auto', padding: '30px', background: '#18181b', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', color: '#fafafa' };
-const tableStyle = { width: '100%', borderCollapse: 'collapse' };
-const rowStyle = { borderBottom: '1px solid rgba(255,255,255,0.1)' };
-const thStyle = { padding: '15px', textAlign: 'left', color: '#a1a1aa', fontSize: '0.9rem' };
-const tdStyle = { padding: '15px', textAlign: 'left' };
-const editBtn = { background: '#3b82f6', color: '#fff', padding: '6px 12px', borderRadius: '4px', marginRight: '10px' };
-const deleteBtn = { background: '#ef4444', color: '#fff', padding: '6px 12px', borderRadius: '4px', border: 'none', cursor: 'pointer' };
+}
 
 export default AdminProducts;

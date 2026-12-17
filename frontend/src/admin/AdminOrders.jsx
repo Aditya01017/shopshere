@@ -1,77 +1,94 @@
-import { useEffect, useState, useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import AdminNav from '../components/AdminNav';
+import { formatDate, formatPrice } from '../utils/format';
+import { api } from '../api';
+import '../styles/admin.css';
 
-const AdminOrders = () => {
+function AdminOrders() {
   const { user } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      const res = await fetch('/api/orders', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setOrders(Array.isArray(data) ? data : []);
-    };
-    fetchOrders();
+    async function loadOrders() {
+      try {
+        setOrders(await api('/orders', { token: user.token })); // the 50 newest orders
+      } catch (err) {
+        setError(err.message);
+      }
+      setLoading(false);
+    }
+    loadOrders();
   }, [user]);
 
-  const updateStatus = async (id, status) => {
-    const res = await fetch(`/api/orders/${id}/status`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-      body: JSON.stringify({ status })
-    });
-    if (res.ok) {
-      setOrders(orders.map(order => order._id === id ? { ...order, status } : order));
+  async function changeStatus(orderId, newStatus) {
+    setError('');
+    try {
+      await api(`/orders/${orderId}/status`, { method: 'PUT', token: user.token, body: { status: newStatus } });
+      // Update just this order in the table.
+      const updated = orders.map((order) => {
+        if (order.id === orderId) {
+          return { ...order, status: newStatus };
+        }
+        return order;
+      });
+      setOrders(updated);
+    } catch (err) {
+      // e.g. "An order that is Pending cannot be moved to Delivered."
+      setError(err.message);
     }
-  };
+  }
 
   return (
-    <div style={containerStyle}>
-      <h2 style={{ color: '#f97316', marginBottom: '20px' }}>Manage Orders</h2>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={tableStyle}>
-          <thead>
-            <tr style={rowStyle}>
-              <th style={thStyle}>ORDER ID</th>
-              <th style={thStyle}>USER</th>
-              <th style={thStyle}>TOTAL</th>
-              <th style={thStyle}>DATE</th>
-              <th style={thStyle}>STATUS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map(order => (
-              <tr key={order._id} style={rowStyle}>
-                <td style={tdStyle}>{order._id.substring(0, 8)}...</td>
-                <td style={tdStyle}>{order.userId?.name || 'Deleted User'}</td>
-                <td style={tdStyle}>₹{order.totalAmount.toFixed(2)}</td>
-                <td style={tdStyle}>{new Date(order.createdAt).toLocaleDateString()}</td>
-                <td style={tdStyle}>
-                  <select 
-                    value={order.status} 
-                    onChange={(e) => updateStatus(order._id, e.target.value)}
-                    style={{ background: '#09090b', color: '#fff', padding: '6px', border: '1px solid #27272a', borderRadius: '4px', outline: 'none' }}
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="Shipped">Shipped</option>
-                    <option value="Delivered">Delivered</option>
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <div className="admin-header">
+        <h1 className="page-title">Orders</h1>
       </div>
-    </div>
-  );
-};
+      <AdminNav />
+      {error && <p role="alert" className="notice notice-error">{error}</p>}
+      {!loading && orders.length === 0 && <p className="empty-state">No orders yet. Paid test orders appear here.</p>}
 
-const containerStyle = { maxWidth: '1200px', margin: '40px auto', padding: '30px', background: '#18181b', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', color: '#fafafa' };
-const tableStyle = { width: '100%', borderCollapse: 'collapse' };
-const rowStyle = { borderBottom: '1px solid rgba(255,255,255,0.1)' };
-const thStyle = { padding: '15px', textAlign: 'left', color: '#a1a1aa', fontSize: '0.9rem' };
-const tdStyle = { padding: '15px', textAlign: 'left' };
+      {orders.length > 0 && (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th className="num">Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id}>
+                  <td>#{order.id}<br /><small className="muted">{formatDate(order.createdAt)}</small></td>
+                  <td>{order.customerName}</td>
+                  <td>{order.items.map((item) => `${item.name} (${item.size}) × ${item.qty}`).join(', ')}</td>
+                  <td className="num">{formatPrice(order.totalAmount)}</td>
+                  <td>
+                    <select
+                      className="input"
+                      aria-label={`Status of order ${order.id}`}
+                      value={order.status}
+                      onChange={(e) => changeStatus(order.id, e.target.value)}
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="Shipped">Shipped</option>
+                      <option value="Delivered">Delivered</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
 
 export default AdminOrders;
